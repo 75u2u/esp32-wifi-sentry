@@ -1,0 +1,42 @@
+name: "[中級] TLVパーサの落とし穴"
+author: "WiFi Sentry"
+category: secure-coding
+description: |
+  受信データをパースする小さなCプログラム (parse.c) と、入力ファイル
+  (records.bin) を渡します。records.bin は次の形式のレコードの並びです:
+
+    [type: u8][length: u16 ビッグエンディアン][value: length バイト]
+
+  フラグは「type が 0x2A のレコードの value」をファイル出現順に連結した
+  ASCII文字列です(それを FLAG{...} で囲む)。
+
+  ところが配布の parse.c にはバグがあります:
+    - length を「リトルエンディアン」かつ「符号付き」で読んでいる
+    - 残りバイト数との境界チェックが無い (CERT ARR30-C / CWE-125)
+  このまま動かすと途中でずれて、範囲外を読みます。
+
+  正しく(ビッグエンディアン・符号なし・境界チェック付きで)パースし直して
+  フラグを取り出してください。手で読んでも、parse.c を直して動かしても構いません。
+
+  作業場所: 追加のインストールは不要です。仮想マシンに道具が入っています。
+    vagrant ssh
+    cd ~/work/secure-coding/tlv-parse
+  ファイルはPC側の ctf\work\secure-coding\tlv-parse をエディタで開いて編集できます
+  (仮想マシンの中で nano を使ってもかまいません)。
+  ビルド/実行: cc -o parse parse.c && ./parse records.bin
+  16進で見る:  xxd records.bin
+value: 100
+type: standard
+flags:
+  - FLAG{trust_the_length}
+tags:
+  - secure-coding
+  - CERT-ARR30-C
+  - CERT-INT30-C
+  - parsing
+  - intermediate
+files:
+  - dist/parse.c
+  - dist/records.bin
+state: visible
+version: "0.1"

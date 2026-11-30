@@ -1,0 +1,7 @@
+// cppcheck suppressions for this project.
+// System headers (ESP-IDF/Arduino/STL) are not on the host include path.
+missingIncludeSystem
+missingInclude
+// Standalone example/exercise files have no in-repo caller.
+unusedFunction:examples/analyze_demo/*
+unusedFunction:exercises/*

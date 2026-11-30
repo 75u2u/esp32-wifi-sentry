@@ -1,0 +1,29 @@
+name: "[中級] WPA3 (SAE) のAPはどれ?"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  ビーコンのキャプチャ (wpa3-finder.pcap) です。各APは、ビーコンのRSN情報要素の
+  中に、自分が使う認証方式を「AKMスイートセレクタ 00-0F-AC:n」という形で入れて
+  います。最後の数 n がその方式を表します:
+    n=2  PSK(WPA2)
+    n=5  802.1X-SHA256(Enterprise)
+    n=8  SAE(WPA3)
+
+  このキャプチャの中で、ちょうど1台だけが n=8(SAE=WPA3)になっています。
+  そのAPのSSID(ネットワーク名)を答えてください。
+  フラグは FLAG{SSID} の形式です(SSIDをそのまま入れる)。
+
+  ヒント: lib/sentry_core の RSN/AKM 分類ロジックがそのまま使えます。
+value: 75
+type: standard
+flags:
+  - FLAG{sae-only-lab}
+tags:
+  - wifi
+  - intermediate
+  - rsn
+  - pcap
+files:
+  - dist/wpa3-finder.pcap
+state: visible
+version: "0.1"

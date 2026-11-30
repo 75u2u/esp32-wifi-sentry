@@ -1,0 +1,34 @@
+name: "[初級] はじめての静的解析"
+author: "WiFi Sentry"
+category: secure-coding
+description: |
+  受信した電波の強さの平均を計算するプログラム (rssi.c) を渡します。動かすたびに
+  おかしな値が出ることがあります。
+
+  静的解析ツール cppcheck(プログラムを動かさずにコードを調べるツール)にかけて、
+  指摘を読んでください:
+
+    cppcheck --enable=warning rssi.c
+
+  cppcheck が「Uninitialized variable(初期化されていない変数)」として指摘する
+  変数の名前を答えてください。
+  フラグは FLAG{変数名} の形式です(変数名をそのまま入れる)。
+
+  作業場所: 追加のインストールは不要です。仮想マシンに道具が入っています。
+    vagrant ssh
+    cd ~/work/secure-coding/static-first
+  ファイルはPC側の ctf\work\secure-coding\static-first をエディタで開いて編集できます
+  (仮想マシンの中で nano を使ってもかまいません)。
+value: 50
+type: standard
+flags:
+  - FLAG{rssi_sum}
+tags:
+  - secure-coding
+  - CERT-EXP33-C
+  - static-analysis
+  - beginner
+files:
+  - dist/rssi.c
+state: visible
+version: "0.1"

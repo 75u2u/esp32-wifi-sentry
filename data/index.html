@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi Sentry</title>
+<style>
+  :root{
+    --bg:#0f1720; --panel:#16212e; --line:#24323f; --fg:#e6edf3;
+    --muted:#8ba0b3; --teal:#2dd4bf; --warn:#f2b35e; --crit:#f87171; --info:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+  header{display:flex;align-items:center;gap:12px;padding:16px 20px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+  header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 0 4px rgba(45,212,191,.15)}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px;display:grid;gap:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .card .v{font-size:24px;font-weight:650;margin-top:4px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  section h2{font-size:14px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);
+    color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:650}
+  .INFO{background:rgba(96,165,250,.15);color:var(--info)}
+  .WARNING{background:rgba(242,179,94,.15);color:var(--warn)}
+  .CRITICAL{background:rgba(248,113,113,.15);color:var(--crit)}
+  .toolbar{display:flex;gap:8px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+  button,select{background:#1d2b39;color:var(--fg);border:1px solid var(--line);
+    border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--teal)}
+  button.primary{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:650}
+  .muted{color:var(--muted)}
+  .empty{padding:18px 16px;color:var(--muted)}
+  code{background:#0c141c;padding:1px 6px;border-radius:5px;font-size:13px}
+  footer{max-width:1000px;margin:0 auto;padding:4px 20px 28px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot"></span>
+  <h1>WiFi Sentry</h1>
+  <span class="muted" id="ver"></span>
+</header>
+
+<div class="wrap">
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Capture control</h2>
+    <div class="toolbar">
+      <span class="muted">Channel</span>
+      <select id="chan">
+        <option>1</option><option>6</option><option>11</option>
+        <option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>7</option><option>8</option><option>9</option><option>10</option>
+        <option>12</option><option>13</option>
+      </select>
+      <button id="btnChan">Set</button>
+      <button id="btnStart" class="primary">Start capture</button>
+      <button id="btnStop">Stop</button>
+      <a id="dl" href="/capture.pcap"><button>Download .pcap</button></a>
+      <span class="muted" id="capMsg"></span>
+    </div>
+    <div class="empty muted">Capture is filtered to your own network's BSSID and
+      saved as <code>capture.pcap</code> (open in Wireshark). Third-party traffic
+      is never written.</div>
+  </section>
+
+  <section>
+    <h2>Alerts</h2>
+    <table>
+      <thead><tr><th>Severity</th><th>Type</th><th>×</th><th>Detail</th></tr></thead>
+      <tbody id="alerts"><tr><td class="empty" colspan="4">No alerts yet.</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>BLE devices (passive scan)</h2>
+    <table>
+      <thead><tr><th>Address</th><th>Name</th><th>RSSI</th><th>Type</th></tr></thead>
+      <tbody id="ble"><tr><td class="empty" colspan="4">No devices seen yet.</td></tr></tbody>
+    </table>
+  </section>
+</div>
+
+<footer>
+  Receive-only monitor. This device listens; it does not transmit attack frames.
+  Operate it only on networks you own or are authorised to assess.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;'}[c]));
+
+async function getJSON(u, opt){ const r = await fetch(u, opt); if(!r.ok) throw r; return r.json(); }
+
+function card(k, v){ return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+
+async function refresh(){
+  try{
+    const s = await getJSON('/api/status');
+    $('#ver').textContent = 'v'+s.version;
+    $('#cards').innerHTML =
+      card('Channel', s.channel) +
+      card('Frames', s.frames_seen) +
+      card('Mgmt parsed', s.mgmt_parsed) +
+      card('Alerts', s.alerts_total) +
+      card('BLE', s.ble_devices) +
+      card('Capturing', s.capturing ? 'yes' : 'no');
+
+    const al = await getJSON('/api/alerts');
+    $('#alerts').innerHTML = al.length ? al.map(a =>
+      `<tr><td><span class="badge ${a.severity}">${a.severity}</span></td>
+       <td>${esc(a.kind)}</td><td>${a.count}</td><td>${esc(a.message)}</td></tr>`
+      ).join('') : '<tr><td class="empty" colspan="4">No alerts yet.</td></tr>';
+
+    const ble = await getJSON('/api/ble');
+    $('#ble').innerHTML = ble.length ? ble.map(d =>
+      `<tr><td><code>${esc(d.addr)}</code></td><td>${esc(d.name)||'<span class=muted>—</span>'}</td>
+       <td>${d.rssi} dBm</td><td>${d.random?'<span class=muted>random</span>':'public'}</td></tr>`
+      ).join('') : '<tr><td class="empty" colspan="4">No devices seen yet.</td></tr>';
+  }catch(e){ /* transient; next tick retries */ }
+}
+
+async function post(u){ return fetch(u, {method:'POST'}); }
+
+$('#btnChan').onclick = async () => {
+  await post('/api/channel?ch='+encodeURIComponent($('#chan').value));
+  refresh();
+};
+$('#btnStart').onclick = async () => {
+  const r = await post('/api/capture/start');
+  $('#capMsg').textContent = r.ok ? 'capturing…' : (await r.json()).error || 'error';
+  refresh();
+};
+$('#btnStop').onclick = async () => {
+  await post('/api/capture/stop');
+  $('#capMsg').textContent = 'stopped';
+  refresh();
+};
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

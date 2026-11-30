@@ -1,0 +1,23 @@
+name: "[初級] 暗号化されていないAP"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  ビーコンのキャプチャ (open-network.pcap) です。複数のAPのうち、ちょうど
+  1台だけが「暗号化なし(オープン)」で運用されています。オープンなAPは、
+  ビーコンの Privacy ビットが立たず、RSN情報要素も持ちません。
+
+  そのオープンなAPのSSID(ネットワーク名)を答えてください。
+  フラグは FLAG{SSID} の形式です(SSIDをそのまま入れる)。
+value: 50
+type: standard
+flags:
+  - FLAG{cafe-free-wifi}
+tags:
+  - wifi
+  - detection
+  - beginner
+  - pcap
+files:
+  - dist/open-network.pcap
+state: visible
+version: "0.1"

@@ -1,0 +1,29 @@
+# Build output
+/build/
+/build-*/
+.pio/
+*.o
+*.a
+*.elf
+*.bin
+# CTF challenge inputs are synthetic and shipped on purpose.
+!ctf/challenges/**/dist/*.bin
+
+# Captures produced at runtime
+*.pcap
+# Synthetic teaching captures (no real traffic) are shipped on purpose.
+!exercises/wep_iv/sample/wep_sample.pcap
+!ctf/challenges/**/dist/*.pcap
+
+# CTF participants' work area (created inside the VM)
+ctf/work/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+*.pyc

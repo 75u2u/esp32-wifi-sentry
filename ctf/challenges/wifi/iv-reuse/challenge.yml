@@ -1,0 +1,33 @@
+name: "[中級] WEP: 繰り返すIVを探せ"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  WEPで保護されたデータフレームのキャプチャ (iv-reuse.pcap) を渡します。
+  WEPのIV(初期化ベクトル, 24bit平文)は使い回されると鍵ストリームの再利用に
+  つながり、WEPが破られる入口になります。
+
+  このキャプチャの中で「最も多く繰り返し現れるIV」を特定してください。
+  フラグは FLAG{0x<小文字16進6桁>} の形式です。
+
+  IVの値はフレーム中の3バイトを IV[0], IV[1], IV[2] とし、
+  IV[0] | IV[1]<<8 | IV[2]<<16(リトルエンディアン)で数値にしたものとします
+  (本体の解析器 wep_iv_observe の表示と同じ)。ツールによってはバイトを
+  並び順のまま表示するため逆順に見えます。どちらの表記でも正解にします。
+
+  ヒント: Wireshark なら「Initialization Vector」を列に追加して並べ替えると
+  数えられます。本体の exercises/wep_iv で作った解析器 wep_iv_observe も使えます。
+  復号や鍵回復は不要です。平文のIVフィールドを数えるだけです。
+value: 75
+type: standard
+flags:
+  - FLAG{0x2a7f1c}
+  - FLAG{0x1c7f2a}   # same IV shown in transmission byte order
+tags:
+  - wifi
+  - wep
+  - intermediate
+  - pcap
+files:
+  - dist/iv-reuse.pcap
+state: visible
+version: "0.1"

@@ -1,0 +1,68 @@
+# -*- mode: ruby -*-
+# Builds a throwaway Ubuntu VM that runs CTFd and imports the challenges, so
+# nothing is installed on the host. The host only needs Vagrant + a provider.
+#
+#   vagrant up          # build + provision (needs network the first time)
+#   open http://localhost:8000
+#   vagrant halt        # stop     |  vagrant destroy -f   # remove entirely
+#
+# Provider notes (host architecture matters):
+#   - Intel/AMD mac, Windows, Linux : VirtualBox (default below).
+#   - Apple Silicon (M1/M2/M3/M4)   : VirtualBox 7.1+ (arm64), or VMware Fusion
+#     with the vagrant-vmware-desktop plugin, or Parallels. Pick an arm64 box
+#     and set VM_PROVIDER / VM_BOX accordingly, e.g.:
+#       VM_PROVIDER=vmware_desktop VM_BOX=bento/ubuntu-24.04 vagrant up
+#
+# Override via environment without editing this file:
+#   VM_BOX, VM_BOX_URL, VM_PROVIDER, VM_CPUS, VM_MEMORY, VM_BOOT_TIMEOUT
+#   VM_HTTP_PROXY, VM_HTTPS_PROXY, VM_NO_PROXY, VM_PROXY_CA   (see README "Proxy")
+#   VM_BOX_CHECK_UPDATE=1   check the registry for a newer box on each `up`
+#
+# VM_BOX_URL lets you take the base image from somewhere other than the public
+# Vagrant registry (blocked network, offline classroom, or after the registry
+# shuts down): a local file or any HTTP(S) URL to a .box, e.g.
+#   VM_BOX_URL=file:///C:/work/ubuntu-24.04.box vagrant up
+BOX      = ENV.fetch("VM_BOX", "bento/ubuntu-24.04")
+BOX_URL  = ENV["VM_BOX_URL"]
+PROVIDER = ENV.fetch("VM_PROVIDER", "virtualbox")
+CPUS     = ENV.fetch("VM_CPUS", "2").to_i
+MEMORY   = ENV.fetch("VM_MEMORY", "2048").to_i
+BOOT_TIMEOUT = ENV.fetch("VM_BOOT_TIMEOUT", "600").to_i
+
+# Organization proxy for the VM's downloads (apt, Docker, pip). Optional.
+PROXY_ENV = {
+  "HTTP_PROXY"  => ENV["VM_HTTP_PROXY"],
+  "HTTPS_PROXY" => ENV["VM_HTTPS_PROXY"] || ENV["VM_HTTP_PROXY"],
+  "NO_PROXY"    => ENV["VM_NO_PROXY"],
+  "PROXY_CA"    => ENV["VM_PROXY_CA"],
+}.reject { |_, v| v.nil? || v.empty? }
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.box_url = BOX_URL if BOX_URL
+  # Don't contact the box registry on every `vagrant up`: it adds a long
+  # timeout on restricted networks, and the classroom wants a fixed image.
+  config.vm.box_check_update = (ENV["VM_BOX_CHECK_UPDATE"] == "1")
+  config.vm.hostname = "seccamp-ctf"
+  # Windows hosts with Hyper-V/WSL2 enabled run VirtualBox in a slower mode;
+  # give the first boot more time than Vagrant's 300s default.
+  config.vm.boot_timeout = BOOT_TIMEOUT
+
+  # CTFd -> host http://localhost:8000
+  config.vm.network "forwarded_port", guest: 8000, host: 8000, auto_correct: true
+
+  # The repo's ctf/ folder is visible inside the VM at /vagrant.
+  # Symlink creation in shared folders is not needed here; keep it off.
+  config.vm.synced_folder ".", "/vagrant", SharedFoldersEnableSymlinksCreate: false
+  # The whole repo at /repo, so exercises/ (e.g. wep_iv_observe) and
+  # lib/sentry_core can be built and used inside the VM too.
+  config.vm.synced_folder "..", "/repo", SharedFoldersEnableSymlinksCreate: false
+
+  config.vm.provider PROVIDER do |vm|
+    vm.cpus = CPUS if vm.respond_to?(:cpus=)
+    vm.memory = MEMORY if vm.respond_to?(:memory=)
+  end
+
+  config.vm.provision "shell", path: "provision/setup.sh", privileged: true,
+                      env: PROXY_ENV
+end

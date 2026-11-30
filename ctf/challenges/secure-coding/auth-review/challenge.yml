@@ -1,0 +1,43 @@
+name: "[上級] コードレビュー: 管理画面の認証"
+author: "WiFi Sentry"
+category: secure-coding
+description: |
+  IoT機器の管理画面でパスワードを照合する関数 check_admin() (auth.c) のレビューを
+  頼まれました。診断の現場でよく見つかる種類の不備が、複数入っています。
+
+  仕様(auth.c 冒頭のコメントと同じ):
+    - 保存されたパスワードと完全に一致したときだけ許可(1)を返す。
+    - パスワードが未設定(NULL または空文字列)のときは、必ず拒否(0)を返す。
+    - 入力が NULL のときは拒否(0)を返す。
+
+  不備を見つけて、仕様どおりに直してください。配布の harness が仕様を1件ずつ
+  テストし、すべて通ったときだけフラグを表示します。
+
+  ビルド/実行:
+    make            # auth.c + harness.c をビルド
+    ./check         # 全テストに通ると FLAG{...} が表示される
+
+  作業場所: 追加のインストールは不要です。仮想マシンに道具が入っています。
+    vagrant ssh
+    cd ~/work/secure-coding/auth-review
+  ファイルはPC側の ctf\work\secure-coding\auth-review をエディタで開いて編集できます
+  (仮想マシンの中で nano を使ってもかまいません)。
+
+  直すのは auth.c だけです。自分の手元のコードを直す課題で、他の機器は対象にしません。
+value: 125
+type: standard
+flags:
+  - FLAG{fail_closed_exact_match}
+tags:
+  - secure-coding
+  - code-review
+  - CWE-287
+  - advanced
+files:
+  - dist/auth.c
+  - dist/auth.h
+  - dist/harness.c
+  - dist/Makefile
+  - dist/README.txt
+state: visible
+version: "0.1"

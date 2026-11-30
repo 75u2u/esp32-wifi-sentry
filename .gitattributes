@@ -1,0 +1,14 @@
+# Keep LF for anything executed inside Linux (the CTF VM, CI), even when the
+# repo is cloned on Windows with core.autocrlf=true.
+*.sh        text eol=lf
+*.py        text eol=lf
+Vagrantfile text eol=lf
+Makefile    text eol=lf
+*.yml       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.cpp       text eol=lf
+*.hpp       text eol=lf
+# Binary challenge/sample data: never touch.
+*.pcap      binary
+*.bin       binary

@@ -1,0 +1,27 @@
+name: "[中級] 1フレームを手で読む"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  1つの802.11管理フレームを16進で渡します (frame.hex)。デバイスのパーサが
+  やっていることを手で辿ってみましょう。
+
+  (1) Frame Control からサブタイプを特定する(このフレームは Deauth)。
+  (2) 管理ヘッダ(24バイト)の直後にある Reason Code(リトルエンディアン u16)
+      を読む。
+
+  フラグは FLAG{<Reason Codeの10進>} の形式です。
+
+  これは受信フレームの読み取り(パース)の演習で、送信は一切ありません。
+value: 75
+type: standard
+flags:
+  - FLAG{7}
+tags:
+  - wifi
+  - intermediate
+  - parsing
+  - 802.11
+files:
+  - dist/frame.hex
+state: visible
+version: "0.1"

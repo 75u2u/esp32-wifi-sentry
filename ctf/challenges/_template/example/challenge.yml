@@ -1,0 +1,19 @@
+# Copy this folder to challenges/<category>/<your-slug>/ and edit.
+# Categories so far: wifi / secure-coding / device. Add new ones freely —
+# the importer installs every challenge.yml it finds (except _template).
+name: "問題タイトル"
+author: "あなたの名前"
+category: wifi           # wifi | secure-coding | device | ...（自由に追加可）
+description: |
+  問題文。配布ファイルは dist/ に置き、下の files: に列挙する。
+  フラグ形式は FLAG{...}。
+value: 100
+type: standard
+flags:
+  - FLAG{replace_me}
+tags:
+  - example
+files:
+  - dist/example.txt
+state: hidden            # 完成するまで hidden 推奨
+version: "0.1"

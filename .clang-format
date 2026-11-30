@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+BasedOnStyle: Google
+IndentWidth: 4
+ColumnLimit: 90
+DerivePointerAlignment: false
+PointerAlignment: Left
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+SortIncludes: CaseInsensitive

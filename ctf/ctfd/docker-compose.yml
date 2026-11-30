@@ -1,0 +1,22 @@
+# CTFd for the workshop CTF. Pinned, SQLite-backed (no external DB needed),
+# reachable at http://localhost:8000. Meant for a single local VM, not the
+# public internet. ARM and x86 images are both published for OSS CTFd, so this
+# runs on Apple Silicon and Intel/Windows/Linux alike.
+services:
+  ctfd:
+    image: ctfd/ctfd:3.8.6
+    container_name: ctfd
+    ports:
+      - "8000:8000"
+    environment:
+      - UPLOAD_FOLDER=/var/uploads
+      - LOG_FOLDER=/var/log/CTFd
+      - REVERSE_PROXY=false
+    volumes:
+      - ctfd-uploads:/var/uploads
+      - ctfd-logs:/var/log/CTFd
+    restart: unless-stopped
+
+volumes:
+  ctfd-uploads:
+  ctfd-logs:

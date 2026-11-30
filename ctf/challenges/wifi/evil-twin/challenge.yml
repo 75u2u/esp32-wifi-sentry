@@ -1,0 +1,29 @@
+name: "[初級] Evil Twin を見抜け"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  ビーコンフレームのキャプチャ (evil-twin.pcap) です。ネットワーク管理者は
+  "campus-wifi" という名前の正規APを1台だけ運用していて、その正規APの
+  BSSID(= APのMACアドレス)は a0:11:22:00:00:01 だと分かっています。
+
+  ところがこのキャプチャには、同じ "campus-wifi" を名乗る、正規とは別の
+  BSSIDのAP(偽物 = Evil Twin)が紛れ込んでいます。その偽物のBSSIDを
+  特定してください。
+
+  フラグは FLAG{BSSID} の形式です(BSSIDはコロン区切りの小文字のまま入れる)。
+
+  これは「検知」の演習です。送信やなりすましは行いません。同じSSIDに
+  複数のBSSIDがある、という観測事実から見抜きます。
+value: 50
+type: standard
+flags:
+  - FLAG{de:ad:be:ef:00:02}
+tags:
+  - wifi
+  - detection
+  - beginner
+  - pcap
+files:
+  - dist/evil-twin.pcap
+state: visible
+version: "0.1"

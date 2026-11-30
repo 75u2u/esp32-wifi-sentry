@@ -1,0 +1,35 @@
+name: "[上級] 無線診断: PMFが必須になっていないWPA3"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  あなたは無線LAN診断の担当者です。ある拠点で取得したビーコンのキャプチャ
+  (pmf-audit.pcap)から、設定の不備を1件、報告書に載せます。
+
+  背景:
+    - PMF(管理フレーム保護, 802.11w)は、切断通知(Deauth)などの偽造を防ぐ仕組みです。
+    - WPA3(SAEのみで運用するAP)では、PMFを「必須」に設定しなければなりません。
+    - PMFの設定は、ビーコンのRSN情報要素の末尾にある RSN Capabilities(2バイト)に
+      入っています。
+        ビット6 (0x0040) = MFPR: PMFを必須にする
+        ビット7 (0x0080) = MFPC: PMFに対応している
+    - WPA2とWPA3を両方受け付ける移行モード(AKMに PSK=2 と SAE=8 の両方)は、
+      MFPC=1・MFPR=0 が正しい設定です。
+
+  このキャプチャには、SAEのみ(AKMが 8 だけ)なのにPMFが必須になっていないAPが、
+  ちょうど1台あります。そのAPのSSIDを答えてください。
+  フラグは FLAG{SSID} の形式です(SSIDをそのまま入れる)。
+
+  設定の読み取りだけで解けます。接続・送信・解読は行いません。
+value: 125
+type: standard
+flags:
+  - FLAG{corp-lab}
+tags:
+  - wifi
+  - assessment
+  - pcap
+  - advanced
+files:
+  - dist/pmf-audit.pcap
+state: visible
+version: "0.1"

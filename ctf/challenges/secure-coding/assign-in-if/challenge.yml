@@ -1,0 +1,31 @@
+name: "[初級] 警告を読め: 開きっぱなしの電子錠"
+author: "WiFi Sentry"
+category: secure-coding
+description: |
+  暗証番号が合ったときだけ OPEN と表示するはずのプログラム (door.c) を渡します。
+  ところが、どんな暗証番号を入れても OPEN と表示されてしまいます。
+
+  原因は1行だけです。コンパイラに警告を出させると見つけやすくなります:
+
+    cc -Wall -Wextra -o door door.c
+
+  作業場所: 追加のインストールは不要です。仮想マシンに道具が入っています。
+    vagrant ssh
+    cd ~/work/secure-coding/assign-in-if
+  ファイルはPC側の ctf\work\secure-coding\assign-in-if をエディタで開いて編集できます
+  (仮想マシンの中で nano を使ってもかまいません)。
+
+  原因になっている行の行番号を答えてください。
+  フラグは FLAG{行番号} の形式です(数字をそのまま入れる)。
+value: 50
+type: standard
+flags:
+  - FLAG{16}
+tags:
+  - secure-coding
+  - CERT-EXP45-C
+  - beginner
+files:
+  - dist/door.c
+state: visible
+version: "0.1"

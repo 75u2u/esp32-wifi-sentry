@@ -1,0 +1,30 @@
+name: "[上級] インシデント調査: 切断され続けた端末"
+author: "WiFi Sentry"
+category: wifi
+description: |
+  「会議中にWi-Fiが何度も切れる」という申告があり、現場で取得したキャプチャ
+  (deauth-triage.pcap)を調べることになりました。AP "office-5f" の周辺を記録した
+  ものです。
+
+  キャプチャには、通常の切断通知(Deauth)も少し含まれています(端末が自分から
+  離れた、無通信でタイムアウトした、など)。それとは別に、短い時間に集中して
+  大量のDeauthが飛び交った端末が1台あります。Deauthは「AP → 端末」と
+  「端末 → AP」のどちら向きにも現れる点に注意して、狙われた端末を特定してください。
+
+  その端末のMACアドレスを答えてください。
+  フラグは FLAG{MACアドレス} の形式です(コロン区切りの小文字のまま入れる)。
+
+  記録の解析だけで解けます。送信・妨害は行いません。
+value: 125
+type: standard
+flags:
+  - FLAG{02:aa:bb:00:00:03}
+tags:
+  - wifi
+  - incident-response
+  - pcap
+  - advanced
+files:
+  - dist/deauth-triage.pcap
+state: visible
+version: "0.1"
