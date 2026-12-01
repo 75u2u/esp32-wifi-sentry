@@ -7,7 +7,7 @@
 #   cmake -S . -B build                 # builds YOUR wep_iv.cpp
 #   cmake -S . -B build -DUSE_SOLUTION=ON  # builds the reference solution
 #   cmake --build build
-#   ctest --test-dir build --output-on-failure
+#   ctest --test-dir build -C Debug --output-on-failure
 cmake_minimum_required(VERSION 3.16)
 project(wep_iv_exercise CXX)
 

@@ -131,8 +131,8 @@ inline Bytes eapol_key(const std::uint8_t bssid[6], const std::uint8_t sta[6], i
     b.push_back(0x00);
     b.push_back(0x00);  // seq ctrl
     // LLC/SNAP + EtherType 0x888E (802.1X).
-    for (std::uint8_t x : {0xAA, 0xAA, 0x03, 0x00, 0x00, 0x00, 0x88, 0x8E})
-        b.push_back(x);
+    for (int x : {0xAA, 0xAA, 0x03, 0x00, 0x00, 0x00, 0x88, 0x8E})
+        b.push_back(static_cast<std::uint8_t>(x));
     // 802.1X header: version=2, type=3 (Key), length (filled later, unchecked).
     b.push_back(0x02);
     b.push_back(0x03);
@@ -160,7 +160,7 @@ inline Bytes eapol_key(const std::uint8_t bssid[6], const std::uint8_t sta[6], i
         // RSN PMKID KDE: 0xDD len OUI(00-0F-AC) type(04) + 16-byte PMKID.
         kd.push_back(0xDD);
         kd.push_back(0x14);
-        for (std::uint8_t x : {0x00, 0x0F, 0xAC, 0x04}) kd.push_back(x);
+        for (int x : {0x00, 0x0F, 0xAC, 0x04}) kd.push_back(static_cast<std::uint8_t>(x));
         for (int i = 0; i < 16; ++i) kd.push_back(0x00);
     }
     b.push_back(static_cast<std::uint8_t>(kd.size() >> 8));

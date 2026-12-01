@@ -39,7 +39,7 @@ PMKID)は取り出しません。
 
 ```bash
 cmake -S . -B build && cmake --build build -j
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 # 例: detect_wps_exposure, detect_downgrade_exposure,
 #     detect_handshake_exposure_pmkid, detect_krack_repeated_msg3
 ```

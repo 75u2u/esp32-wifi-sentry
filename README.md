@@ -96,7 +96,7 @@ of the *conditions* these attacks need, never the attacks themselves.
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
 ### 2. Provision secrets (one time)

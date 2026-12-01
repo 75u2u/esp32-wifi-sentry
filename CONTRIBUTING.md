@@ -21,7 +21,7 @@ embedded C/C++, so contributions are held to that standard.
 # Build & test the portable core (no hardware needed)
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 
 # Sanitizer build
 cmake -S . -B build-san -DSENTRY_SANITIZERS=ON

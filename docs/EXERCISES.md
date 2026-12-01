@@ -14,7 +14,7 @@ PlatformIO(実機書き込み時)だけです。詳細は [docs/SETUP.md](SETUP.
 
 ### 実験1 🖥 まず全部のテストを通す
 ```
-cmake -S . -B build && cmake --build build && ctest --test-dir build
+cmake -S . -B build && cmake --build build && ctest --test-dir build -C Debug
 ```
 `100% tests passed, 0 tests failed out of 1` が出れば、検知ロジックはもう手元で動いています。実機の
 準備が間に合わなくても、ここから先の実験の多くはPCだけで進められます。
@@ -49,7 +49,7 @@ cmake --build build-san && ./build-san/sentry_tests
 脆弱性の「条件・痕跡」を受信だけで検知します(攻撃の実行はしません)。実機なしで、
 合成フレームをテストに流して挙動を確認できます:
 ```bash
-ctest --test-dir build -R "wps_exposure|downgrade|handshake_exposure|krack"
+ctest --test-dir build -C Debug -R "wps_exposure|downgrade|handshake_exposure|krack"
 ```
 実機では、自分のAPで端末を再接続させると 4-way handshake が観測され
 `HandshakeExposure` が出ます。WPS を一時有効にすると `WpsExposure`、WPA2/WPA3 併用で
@@ -90,7 +90,7 @@ Wireshark で見るだけでなく、**IV を取り出して再利用を数え�
 ```bash
 cd exercises/wep_iv
 cmake -S . -B build && cmake --build build
-ctest --test-dir build --output-on-failure   # 最初は失敗する
+ctest --test-dir build -C Debug --output-on-failure   # 最初は失敗する
 # wep_iv.cpp の TODO を実装 → 全部 pass すればゴール
 # 実装できたら、自作の解析器をサンプルキャプチャに通して観察する:
 ./build/wep_iv_observe sample/wep_sample.pcap  # IV 再利用が並ぶ(WEPルーター不要)

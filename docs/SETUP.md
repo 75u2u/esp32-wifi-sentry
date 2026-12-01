@@ -78,7 +78,7 @@ git clone https://github.com/75u2u/esp32-wifi-sentry
 cd esp32-wifi-sentry
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
 `100% tests passed, 0 tests failed out of 1` が出れば準備完了です。実機の書き込み手順は

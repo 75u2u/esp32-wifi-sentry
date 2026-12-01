@@ -19,7 +19,7 @@ ESP32 1台で「自作Wi-Fiセキュリティ監査デバイス」を作りな�
 - 本リポジトリを clone
 - ホスト側のユニットテストが通ることを確認(実機不要):
   ```bash
-  cmake -S . -B build && cmake --build build -j && ctest --test-dir build
+  cmake -S . -B build && cmake --build build -j && ctest --test-dir build -C Debug
   ```
 - **接続レーンを決めておく**:検知結果はシリアル(USB)とLEDで観察できるため、
   Wi-Fiが使えないPCでも参加できます。USBのみ(レーン A)/ 有線+Station(B)/
@@ -109,7 +109,7 @@ nmap -sV <device-ip>                # 開いているサービスの確認
 直したことは**テストで証明**します:
 
 ```bash
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 # 例: parse_truncated_ie_is_safe, html_escape_control_chars, ...
 ```
 

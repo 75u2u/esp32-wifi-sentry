@@ -56,7 +56,7 @@ WEP の致命的な弱点が見えてきます。
 # このフォルダで:
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
 最初は未実装なので失敗します。TODO を埋めると pass します。
@@ -66,7 +66,7 @@ ctest --test-dir build --output-on-failure
 ```bash
 cmake -S . -B build-sol -DUSE_SOLUTION=ON
 cmake --build build-sol
-ctest --test-dir build-sol --output-on-failure
+ctest --test-dir build -C Debug-sol --output-on-failure
 ```
 
 `solution/wep_iv.cpp` が参照解答です。詰まったら見て構いませんが、まず自分で
