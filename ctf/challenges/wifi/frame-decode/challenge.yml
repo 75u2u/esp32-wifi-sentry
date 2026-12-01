@@ -20,7 +20,7 @@ tags:
   - wifi
   - intermediate
   - parsing
-  - 802.11
+  - "802.11"
 files:
   - dist/frame.hex
 state: visible

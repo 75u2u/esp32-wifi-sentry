@@ -28,6 +28,11 @@ def main():
         for fl in y.get("flags", []):
             if not FLAG.match(fl):
                 print("  [FAIL] %s: bad flag %r" % (rel, fl)); errs += 1
+        # YAML reads an unquoted tag such as 802.11 as a number; CTFd rejects
+        # non-string tags with HTTP 400, so every tag must be a string.
+        for tag in y.get("tags", []):
+            if not isinstance(tag, str):
+                print("  [FAIL] %s: tag %r is not a string (quote it)" % (rel, tag)); errs += 1
         for rf in y.get("files", []):
             if not os.path.exists(os.path.join(d, rf)):
                 print("  [FAIL] %s: missing file %s" % (rel, rf)); errs += 1
