@@ -96,5 +96,4 @@ while (off + 2 <= len) {
 | `nullPointer`(NULL参照) | EXP34-C | CWE-476 |
 | `integerOverflow`(整数オーバーフロー) | INT30-C/INT32-C | CWE-190 |
 
-関連:[docs/WORKSHOP.md](WORKSHOP.md)(STEP4 に同じ対応表)、
-[docs/EXERCISES.md](EXERCISES.md)(ルールを破って検出させる実験)。
+関連:[docs/EXERCISES.md](EXERCISES.md)(ルールを破って検出させる実験)。
