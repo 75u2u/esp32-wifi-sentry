@@ -77,7 +77,7 @@ Webダッシュボードを使う版も残しています(`pio run -e provision 
 | `lib/sentry_core/` | 解析・検知の中心部分。ESP32 に依存せず、PCでテストできる |
 | `firmware/`, `src/` | ESP32 用のコード(受信、BLE、Webサーバー、保存、LED) |
 | `test/` | PCで動く単体テスト |
-| `examples/arduino/` | Arduino IDE でそのまま開けるスケッチ(講義の STEP 2–3 で使用) |
+| `examples/arduino/` | Arduino IDE でそのまま開けるスケッチ。Wi-Fi スキャナーの脆弱版と修正版(講義の STEP 2–4 で使用) |
 | `examples/analyze_demo/` | 静的解析(cppcheck)の練習用コード |
 | `exercises/` | 自分でコードを書く演習 |
 | `ctf/` | CTF(仮想マシンの中で CTFd を動かす) |

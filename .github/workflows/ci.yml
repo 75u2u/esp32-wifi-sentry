@@ -64,6 +64,12 @@ jobs:
         run: pio run -e dashboard
       - name: Build LittleFS image
         run: pio run -e esp32dev -t buildfs
+      - name: Build Arduino example sketches
+        run: |
+          for s in hello wifi_scanner_vulnerable wifi_scanner_fixed; do
+            pio ci --board esp32dev --project-option="framework=arduino" \
+              --project-option="platform=espressif32@^6.6.0" "examples/arduino/$s/$s.ino"
+          done
 
   guards:
     name: Receive-only guard + formatting
