@@ -56,7 +56,7 @@ ctest --test-dir build -C Debug --output-on-failure
 - 自分の AP で端末を再接続させる(自分で Wi-Fi を切って繋ぎ直す)と 4-way
   handshake が発生し、`HandshakeExposure` が出ます。WPS を一時的に有効にすると
   `WpsExposure` が、WPA2/WPA3 併用にすると `DowngradeExposure` が出ます。
-- アラートはシリアル・LED・ダッシュボードに出ます(`docs/SETUP.md` のレーン参照)。
+- アラートはシリアルと LED に出ます(`alerts` コマンドで一覧できます)。
 
 ## それぞれの守り方
 

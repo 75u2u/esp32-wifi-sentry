@@ -41,11 +41,6 @@ struct RawFrame {
 
 QueueHandle_t g_queue = nullptr;
 
-// Set true only while an explicit pcap capture with data-frame capture enabled
-// is running (for the WEP IV-reuse observation experiment on your own network).
-// When false, data frames other than EAPOL are dropped. Still receive-only.
-volatile bool g_capture_data = false;
-
 // Promiscuous RX callback. This runs in the Wi-Fi task (not an ISR), so we use
 // the ordinary xQueueSend with a zero timeout. It does the minimum possible:
 // copy the frame into the queue and return. No transmission, no parsing here.
@@ -59,9 +54,6 @@ void promiscuous_cb(void* buf, wifi_promiscuous_pkt_type_t type) {
 
     if (type == WIFI_PKT_MGMT) {
         // accepted
-    } else if (type == WIFI_PKT_DATA && g_capture_data) {
-        // accepted: data frames while an own-network capture is running. The
-        // pcap writer still keeps only the operator's own BSSID (see poll()).
     } else if (type == WIFI_PKT_DATA && cfg::kCaptureEapol &&
                is_eapol_data(pkt->payload, len)) {
         // accepted: only EAPOL-Key handshake data frames, nothing else
@@ -94,8 +86,7 @@ bool WifiSniffer::begin(std::uint8_t channel) {
     // Management always; data too when EAPOL capture is on (the callback then
     // admits only EAPOL-Key frames, so the queue is not flooded).
     filter.filter_mask = WIFI_PROMIS_FILTER_MASK_MGMT;
-    if (cfg::kCaptureEapol || cfg::kCaptureDataFrames)
-        filter.filter_mask |= WIFI_PROMIS_FILTER_MASK_DATA;
+    if (cfg::kCaptureEapol) filter.filter_mask |= WIFI_PROMIS_FILTER_MASK_DATA;
     esp_wifi_set_promiscuous_filter(&filter);
     esp_wifi_set_promiscuous_rx_cb(&promiscuous_cb);
     if (esp_wifi_set_promiscuous(true) != ESP_OK) return false;
@@ -151,21 +142,6 @@ int WifiSniffer::scan(bool active, ApTable& table) {
     return n < 0 ? -1 : n;
 }
 
-void WifiSniffer::start_capture(PcapWriter* writer, const MacAddr& own_bssid,
-                                bool filter_to_own) {
-    own_bssid_ = own_bssid;
-    filter_to_own_ = filter_to_own;
-    writer_ = writer;  // caller already wrote the global header
-    // Admit data frames only while this own-network capture runs, and only if
-    // enabled at build time (for the WEP IV-reuse observation experiment).
-    g_capture_data = cfg::kCaptureDataFrames;
-}
-
-void WifiSniffer::stop_capture() {
-    writer_ = nullptr;
-    g_capture_data = false;
-}
-
 void WifiSniffer::poll() {
     if (g_queue == nullptr) return;
     RawFrame rf;
@@ -180,24 +156,6 @@ void WifiSniffer::poll() {
             detectors_.observe(f, now);
             if (aps_ != nullptr) aps_->observe(f, rf.rssi, rf.channel, now);
             if (probes_ != nullptr) probes_->observe(f, now);
-
-            if (writer_ != nullptr) {
-                bool keep = true;
-                if (filter_to_own_) {
-                    // Only persist frames involving the operator's own BSSID.
-                    keep = (f.addr1 == own_bssid_) || (f.addr2 == own_bssid_) ||
-                           (f.addr3 == own_bssid_);
-                }
-                if (keep) {
-                    std::uint32_t sec = now / 1000;
-                    std::uint32_t usec = (now % 1000) * 1000;
-                    if (writer_->write_packet(rf.data, rf.len, sec, usec)) {
-                        stats_.pcap_packets++;
-                    } else {
-                        stop_capture();  // sink full or failed
-                    }
-                }
-            }
         }
     }
 }

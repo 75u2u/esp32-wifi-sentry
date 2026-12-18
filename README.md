@@ -69,22 +69,27 @@ ESP32 はどのネットワークにも接続せず、自分のネットワー�
 `scan active` 以外のコマンドは電波を送信しません。コマンドの読み取りと表示の整形は `lib/sentry_core`
 (`console.cpp`、`ap_table.cpp`)にあり、PCのテストで確かめられます。
 
-Webダッシュボードを使う版も残しています(`pio run -e provision -t upload` で管理パスワードを
-保存し、`pio run -e dashboard -t upload -t uploadfs` で書き込む)。この版は ESP32 が
-`WiFiSentry-xxxx` というネットワークを作り、`http://192.168.4.1` で画面を開きます。
+起動すると、ロゴのあとに Linux の起動画面のような行が並び、各部品が正常に起動したかが分かります。
+
+```
+[    0.312] [  OK  ] Started serial port (115200 baud)
+[    0.318] [  OK  ] Initialized Wi-Fi radio (not connected to any network)
+[    0.402] [  OK  ] Started promiscuous receiver on channel 6
+[    0.655] [  OK  ] Started BLE scanner (passive, every 30 s)
+Boot finished: 6/6 OK
+```
 
 ## 教材の構成
 
 | フォルダ | 中身 |
 |---|---|
 | `lib/sentry_core/` | 解析・検知の中心部分。ESP32 に依存せず、PCでテストできる |
-| `firmware/`, `src/` | ESP32 用のコード(受信、BLE、Webサーバー、保存、LED) |
+| `firmware/`, `src/` | ESP32 用のコード(受信、BLE、シリアルのコマンド、LED) |
 | `test/` | PCで動く単体テスト |
 | `examples/arduino/` | Arduino IDE でそのまま開けるスケッチ。Wi-Fi スキャナーの脆弱版と修正版(講義の STEP 2–4 で使用) |
 | `examples/analyze_demo/` | 静的解析(cppcheck)の練習用コード |
 | `exercises/` | 自分でコードを書く演習 |
 | `ctf/` | CTF(仮想マシンの中で CTFd を動かす) |
-| `data/` | Webダッシュボード |
 | `docs/` | 解説ドキュメント |
 
 ## ドキュメント

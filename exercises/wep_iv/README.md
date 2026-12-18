@@ -126,6 +126,5 @@ IV は必ず衝突します。IV が再利用されると、同じキースト�
 
 なお、このサンプルは WEP を題材にした**歴史的・教育的な演習**です。現代のネット
 ワーク(WPA2/WPA3)にこの IV 弱点はないので、実機での観察は上記サンプルで行います。
-ESP32 実機で受信したい場合は `firmware/include/app_config.hpp` の
-`kCaptureDataFrames = true` で**自分の管理下の AP**のデータフレームを受信できますが、
-WEP AP を用意できる環境は今日ではまれです(手順は `docs/EXERCISES.md` 実験 7 を参照)。
+実機の通信で試したい場合は、PC の Wireshark などで**自分の管理下の AP**の通信を
+記録しますが、WEP AP を用意できる環境は今日ではまれです(`docs/EXERCISES.md` 実験 7 を参照)。

@@ -405,12 +405,56 @@ void runCommand(const String& line) {
   Serial.println("unknown command. type help.");
 }
 
+// ---- 起動画面 ---------------------------------------------------------------
+
+unsigned bootOk = 0;
+unsigned bootTotal = 0;
+
+// Linux の起動画面のように、起動の各段階を1行ずつ表示する
+void bootLine(const char* tag, const String& what) {
+  unsigned long ms = millis();
+  Serial.printf("[%5lu.%03lu] %s ", ms / 1000, ms % 1000, tag);
+  Serial.println(what);
+}
+
+void bootStep(bool ok, const String& what) {
+  bootTotal++;
+  if (ok) bootOk++;
+  bootLine(ok ? "[  OK  ]" : "[FAILED]", what);
+}
+
+void printBanner() {
+  Serial.println();
+  Serial.println(F(" _       ___ _______    _____"));
+  Serial.println(F("| |     / (_) ____(_)  / ___/_________ _____  ____  ___  _____"));
+  Serial.println(F("| | /| / / / /_  / /   \\__ \\/ ___/ __ `/ __ \\/ __ \\/ _ \\/ ___/"));
+  Serial.println(F("| |/ |/ / / __/ / /   ___/ / /__/ /_/ / / / / / / /  __/ /"));
+  Serial.println(F("|__/|__/_/_/   /_/   /____/\\___/\\__,_/_/ /_/_/ /_/\\___/_/"));
+  Serial.println();
+  Serial.println(F("   ~~ ((( o ))) ~~   Wi-Fi audit tool (wifi_scanner_fixed)"));
+  Serial.println(F("================================================================="));
+}
+
 void setup() {
   Serial.begin(115200);
   delay(500);
-  WiFi.mode(WIFI_STA);  // 受信のために無線を使う。接続はしない
+  printBanner();
+  bootStep(true, "Started serial port (115200 baud)");
+  bootLine("[ INFO ]", String("CPU: ") + ESP.getChipModel() + " rev " + ESP.getChipRevision() +
+                           ", " + ESP.getCpuFreqMHz() + " MHz, " + (ESP.getFreeHeap() / 1024) +
+                           " KB free heap");
+  bool radio = WiFi.mode(WIFI_STA);  // 無線を使える状態にする。どこにも接続しない
+  bootStep(radio, "Initialized Wi-Fi radio (not connected to any network)");
+  bootLine("[ INFO ]", String("Wi-Fi MAC ") + WiFi.macAddress());
+  bootStep(COMMAND_COUNT > 0, String("Registered ") + COMMAND_COUNT + " commands");
   Serial.println();
-  Serial.println("WiFi scanner (wifi_scanner_fixed). Type help.");
+  if (bootOk == bootTotal) {
+    Serial.printf("Boot finished: %u/%u OK\n", bootOk, bootTotal);
+  } else {
+    Serial.printf("Boot finished with %u failure(s): %u/%u OK\n", bootTotal - bootOk, bootOk,
+                  bootTotal);
+  }
+  Serial.println("Type help.");
 }
 
 void loop() {

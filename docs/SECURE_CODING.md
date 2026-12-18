@@ -20,9 +20,9 @@
     SSID / IE / 長さ              (dot11.cpp, ARR30-C)
   BLEアドバタイズ名       ──▶  bounded copy + 制御文字除去 ──▶  表示用の安全な文字列
                                  (ble_scanner.cpp, STR31-C)
-  HTTPリクエスト          ──▶  認証 → fail-closed          ──▶  ハンドラ実行
-                                 (web_portal.cpp, CWE-287)
-  出力(HTML/JSON/ログ)  ──▶  出口ごとにエンコード        ──▶  画面・ログ・API
+  シリアルのコマンド      ──▶  長さと数値の範囲を確かめる  ──▶  コマンドの実行
+                                 (console.cpp, ARR30-C)
+  出力(端末/ログ)        ──▶  出口ごとにエンコード        ──▶  端末・ログ
                                  (sanitize.cpp, STR02-C)
 ```
 
@@ -34,12 +34,11 @@
 | 規格ルール | 内容 | 対策 | 実装 | テスト |
 |---|---|---|---|---|
 | CERT C **EXP45-C** / MISRA C 13.4 | 選択文の条件式で代入しない | `-Wall -Werror` を CI で強制 | `CMakeLists.txt`, `.github/workflows/ci.yml` | CI(警告ゼロ) |
-| CERT C **MSC41-C** / CWE-798 | 機密情報をハードコードしない | 認証情報を NVS に分離、別スケッチで投入 | `credential_store.cpp`, `provision.cpp` | — (レビュー観点) |
-| CERT C **STR02-C** / CWE-79・117 | 出力先に応じてデータを無害化 | HTML / JSON / ログで出力エンコード | `sanitize.cpp`, `web_portal.cpp` | `html_escape_*`, `log_sanitize_*` |
+| CERT C **STR02-C** / CWE-150・117 | 出力先に応じてデータを無害化 | 端末・ログに出す前に制御文字を置き換える | `sanitize.cpp`, `console.cpp` | `log_sanitize_*`, `format_ap_neutralises_terminal_escapes` |
 | CERT C **ARR30-C** / CWE-125 | 配列境界外を参照しない | 要素長を毎回バッファ長と照合 | `dot11.cpp` の IE ループ | `parse_truncated_ie_is_safe` ほか |
 | CERT C **STR31-C** / CWE-120 | 終端込みで十分な領域に収める | 上限付きコピー + 常に NUL 終端 | `ble_scanner.cpp` `safe_copy()` | (ホスト版 `sanitize` で等価検証) |
 | CERT C **INT30-C** | 符号なし演算の折り返しを正しく扱う | 時間窓は符号なし減算で wrap-safe | `detectors.cpp` のスライディング窓 | `deauth_spread_over_time_quiet` |
-| CWE-287 / 設計原則 fail-safe defaults | 認証を全入口に、未設定なら閉じる | `require_auth()` が未設定時 503 | `web_portal.cpp` | — (レビュー観点) |
+| CERT C **ARR30-C** / CWE-125 | 添字の範囲を確かめる | コマンドの数値は桁数と範囲を確かめてから使う | `console.cpp` `parse_small()` | `console_channel_range_and_overflow` |
 | 設計原則 attack surface 最小化 | 不要な送信経路を持たない | 任意フレームの送信APIを呼ばない(送信は scan active の Probe Request だけ) | 全ファーム | `scripts/check_receive_only.sh`(CI) |
 
 ## 非準拠 → 準拠の例(ARR30-C)

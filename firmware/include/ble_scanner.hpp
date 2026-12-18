@@ -5,7 +5,7 @@
 //
 // Scanning is passive (setActiveScan(false)): the device listens for
 // advertisement packets and never sends scan requests or connects to anything.
-// Results are kept in a small bounded table for the dashboard. Modern phones
+// Results are kept in a small bounded table for the serial console. Modern phones
 // randomise their BLE address, so this cannot track an individual over time --
 // a limitation we surface rather than hide.
 #ifndef SENTRY_BLE_SCANNER_HPP

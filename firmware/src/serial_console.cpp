@@ -49,11 +49,10 @@ void SerialConsole::poll() {
 
 void SerialConsole::print_status() const {
     const SnifferStats& s = sniffer_.stats();
-    Serial.printf("[status] ch=%u%s frames=%lu mgmt=%lu aps=%u alerts=%lu ble=%u%s\n",
+    Serial.printf("[status] ch=%u%s frames=%lu mgmt=%lu aps=%u alerts=%lu ble=%u\n",
                   s.channel, hopping_ ? "(hop)" : "", (unsigned long)s.frames_seen,
                   (unsigned long)s.mgmt_parsed, (unsigned)aps_.size(),
-                  (unsigned long)alerts_.total_raised(), (unsigned)ble_.count(),
-                  sniffer_.capturing() ? " [capturing]" : "");
+                  (unsigned long)alerts_.total_raised(), (unsigned)ble_.count());
 }
 
 void SerialConsole::run(const Command& c) {
@@ -71,7 +70,7 @@ void SerialConsole::run(const Command& c) {
                                 : "Passive scan: listening on each channel...");
             const int n = sniffer_.scan(c.on, aps_);
             if (n < 0) {
-                Serial.println("Scan failed (the dashboard SoftAP mode cannot scan).");
+                Serial.println("Scan failed.");
                 break;
             }
             Serial.printf("%d access points found. Listening again.\n", n);

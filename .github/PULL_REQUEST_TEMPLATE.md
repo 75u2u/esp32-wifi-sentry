@@ -11,6 +11,6 @@ Briefly describe the change and why.
 - [ ] `./scripts/format.sh --check` passes
 - [ ] `./scripts/check_receive_only.sh` passes (no transmit path added)
 - [ ] Firmware still builds (`pio run -e esp32dev`) if `firmware/` or `src/` changed
-- [ ] Docs/CHANGELOG updated if behavior changed
+- [ ] Docs updated if behavior changed
 
 ## Notes for reviewers

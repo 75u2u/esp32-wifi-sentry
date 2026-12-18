@@ -54,12 +54,8 @@
 つないだまま使い、ESP32 の操作と検知結果の確認はシリアルのコマンドで行います
 (コマンドの一覧は README)。
 
-Webダッシュボードを試したい場合だけ、別の版を書き込みます。
-
-- **SoftAP 版**:`pio run -e dashboard -t upload -t uploadfs`。ESP32 が `WiFiSentry-xxxx` を作るので、
-  スマートフォンなどで接続して `http://192.168.4.1` を開く。先に `provision` で管理パスワードを保存する。
-- **Station 版**:自分のWi-Fiに接続させる場合は、`build_flags` に
-  `-DSENTRY_NET_MODE=::sentry::cfg::NetMode::Station` を足してビルドし、`provision` で接続先を入れる。
+起動すると、ロゴのあとに `[  OK  ]` で始まる起動の行が並びます。`[FAILED]` の行があれば、
+その部品の起動に失敗しています(USB ケーブルやボードの種類を確認する)。
 
 ## 動作確認(全OS共通・実機不要)
 

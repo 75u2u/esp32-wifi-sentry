@@ -8,7 +8,7 @@ ordinary Probe Requests sent by an operator-requested active scan. The security
 concerns that matter here are:
 
 - memory safety of the frame parser (it consumes hostile input from the air),
-- correctness of the authentication on the web dashboard,
+- input handling of the serial console (bounded lines, range-checked numbers),
 - output encoding of attacker-controlled strings (SSIDs, BLE names),
 - the project's core invariant that **the firmware never transmits attack or
   raw frames** (the only transmission is an operator-requested active scan).

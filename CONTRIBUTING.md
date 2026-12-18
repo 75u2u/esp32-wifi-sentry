@@ -59,6 +59,6 @@ pio run -e esp32dev
 2. Add a unit test in `test/sentry_core/test_detectors.cpp` using
    `frame_builder.hpp` to synthesize the triggering frames.
 3. If it produces a new alert kind, extend `AlertKind` + `to_string`.
-4. Surface it in the dashboard if useful.
+4. Surface it in the serial console if useful.
 
 By contributing, you agree your contributions are licensed under the MIT License.

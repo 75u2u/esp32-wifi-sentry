@@ -4,7 +4,7 @@
 // Minimal libpcap-format writer for captured 802.11 frames.
 //
 // The writer is agnostic to where bytes go: it pushes them to a ByteSink,
-// which on the device is backed by a LittleFS file and in tests is backed by
+// which in tests and tools is backed by
 // an in-memory vector. This keeps the on-wire format fully unit-testable
 // without a filesystem.
 #ifndef SENTRY_PCAP_HPP

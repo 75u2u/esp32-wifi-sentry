@@ -12,7 +12,6 @@ A clear description of what went wrong.
 - Board: (e.g. ESP32-DevKitC / ESP32-S3 / ESP32-C3)
 - PlatformIO / Arduino core version:
 - WiFi Sentry version or commit:
-- Net mode: SoftAP / Station
 
 **To reproduce**
 Steps to reproduce the behavior.
@@ -21,7 +20,7 @@ Steps to reproduce the behavior.
 What you expected to happen.
 
 **Logs**
-Relevant serial output or dashboard screenshots. Redact any SSIDs/MACs you don't
+Relevant serial output (including the boot screen). Redact any SSIDs/MACs you don't
 want public.
 
 **Does it reproduce in the host tests?**

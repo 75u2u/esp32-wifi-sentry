@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 WiFi Sentry contributors
 //
-// Receive-only 802.11 monitor.
+// 802.11 monitor.
 //
-// This module enables promiscuous RX, hands captured management frames to the
-// portable detector/pcap core, and NEVER transmits. There is no call to
-// esp_wifi_80211_tx, no raw-frame send, no deauth/beacon injection anywhere in
-// this project -- by design and by policy. The radio only ever listens.
+// This module enables promiscuous RX and hands captured management frames to
+// the portable detector core. There is no call to esp_wifi_80211_tx, no
+// raw-frame send, no deauth/beacon injection anywhere in this project. The
+// only transmission is the standard active scan (scan(true, ...)).
 //
 // The promiscuous callback runs in the Wi-Fi task, so it does the minimum
 // possible: copy the frame into a fixed-size FreeRTOS queue. All parsing and
@@ -21,7 +21,6 @@
 #include "sentry/ap_table.hpp"
 #include "sentry/detectors.hpp"
 #include "sentry/mac.hpp"
-#include "sentry/pcap.hpp"
 
 namespace sentry {
 
@@ -29,7 +28,6 @@ struct SnifferStats {
     std::uint32_t frames_seen = 0;
     std::uint32_t frames_dropped = 0;  // queue was full
     std::uint32_t mgmt_parsed = 0;
-    std::uint32_t pcap_packets = 0;
     std::uint8_t channel = 0;
 };
 
@@ -41,17 +39,9 @@ class WifiSniffer {
     bool begin(std::uint8_t channel);
     void set_channel(std::uint8_t channel);
 
-    /// Drain the RX queue: parse frames, run detectors, write pcap if active.
+    /// Drain the RX queue: parse frames, run detectors, fill the tables.
     /// Call this from loop().
     void poll();
-
-    // --- pcap control (operator-initiated, own-network only) ----------------
-    /// Begin writing captured frames to `sink`, keeping only frames whose BSSID
-    /// equals `own_bssid`. Passing a zero BSSID disables the filter (captures
-    /// all) -- the web layer forbids that unless the operator confirms.
-    void start_capture(PcapWriter* writer, const MacAddr& own_bssid, bool filter_to_own);
-    void stop_capture();
-    bool capturing() const { return writer_ != nullptr; }
 
     const SnifferStats& stats() const { return stats_; }
 
@@ -72,9 +62,6 @@ class WifiSniffer {
    private:
     AlertEngine& alerts_;
     DetectorEngine& detectors_;
-    PcapWriter* writer_ = nullptr;
-    MacAddr own_bssid_;
-    bool filter_to_own_ = true;
     SnifferStats stats_;
     ApTable* aps_ = nullptr;
     ProbeLog* probes_ = nullptr;

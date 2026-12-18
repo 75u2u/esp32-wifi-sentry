@@ -27,15 +27,12 @@ none `#include`s a hardware header. Every one has a unit test under
 
 | Module | Responsibility |
 |---|---|
-| `wifi_sniffer` | Enables promiscuous RX; copies frames to a FreeRTOS queue; `poll()` parses + detects + optionally writes pcap |
+| `wifi_sniffer` | Enables promiscuous RX; copies frames to a FreeRTOS queue; `poll()` parses + detects + fills the AP table; `scan()` runs a passive or active scan |
 | `ble_scanner` | Passive BLE advertisement scanner into a bounded table |
-| `web_portal` | `WebServer` with Basic auth; status/alerts/BLE JSON; pcap download; capture + channel control |
-| `credential_store` | NVS (Preferences) wrapper for secrets |
-| `pcap_file` | `ByteSink` backed by LittleFS with a byte cap |
+| `serial_console` | Reads command lines from USB serial and prints tables (parsing/formatting in `sentry_core`) |
 | `led_indicator` | Non-blocking severity-coded blink state machine |
 | `app_config` | Compile-time defaults |
-| `src/main.cpp` | Wiring + the `loop()` scheduler |
-| `src/provision.cpp` | One-time credential setup sketch |
+| `src/main.cpp` | Wiring, the boot screen, and the `loop()` scheduler |
 
 ## Data flow
 
@@ -71,12 +68,12 @@ Back-pressure is handled by dropping (counted), never by blocking.
 
 ## Security properties
 
-- **No hard-coded secrets.** Wi-Fi and admin passwords live in NVS, written by
-  the provisioning sketch (CERT C MSC41-C / CWE-798).
-- **Authenticated dashboard.** Every HTTP endpoint requires Basic auth and
-  *fails closed* if no admin password is provisioned.
-- **Output encoding.** SSIDs and BLE names are attacker-controlled; they are
-  JSON-escaped for the API and HTML-escaped in the dashboard (CWE-79/116).
+- **No network surface.** The device joins no network and hosts none, so there
+  is no remote interface to attack and no credential to store.
+- **Untrusted console input.** Command lines have a fixed maximum length and
+  numbers are range-checked before they index anything (ARR30-C).
+- **Output encoding.** SSIDs and BLE names are attacker-controlled; control
+  characters are replaced before they reach the terminal (CWE-150/117).
 - **Defensive parsing.** Every element walk is bounds-checked against the frame
   length, so malformed captures cannot read out of bounds (verified under ASan).
 - **No attack frames.** No raw-frame transmit API is referenced anywhere in the
