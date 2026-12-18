@@ -431,7 +431,7 @@ void printBanner() {
   Serial.println(F("| |/ |/ / / __/ / /   ___/ / /__/ /_/ / / / / / / /  __/ /"));
   Serial.println(F("|__/|__/_/_/   /_/   /____/\\___/\\__,_/_/ /_/_/ /_/\\___/_/"));
   Serial.println();
-  Serial.println(F("   ~~ ((( o ))) ~~   Wi-Fi audit tool (wifi_scanner_fixed)"));
+  Serial.println(F("Wi-Fi audit tool (wifi_scanner_fixed)"));
   Serial.println(F("================================================================="));
 }
 

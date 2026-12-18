@@ -17,7 +17,7 @@ const char* boot_banner() {
            "|__/|__/_/_/   /_/   /____/\\___/_/ /_/\\__/_/   \\__, /\n"
            "                                              /____/\n"
            "\n"
-           "   ~~ ((( o ))) ~~   Wi-Fi / BLE airspace monitor for ESP32\n"
+           "Wi-Fi / BLE airspace monitor for ESP32\n"
            "=================================================================\n";
 }
 
