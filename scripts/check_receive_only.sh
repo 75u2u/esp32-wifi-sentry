@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Mechanically enforce the project's core invariant: the firmware is
-# receive-only. It must never call a raw-frame transmit API or ship anything
-# that injects management frames. This runs in CI; a match fails the build.
+# Mechanically enforce the project's core invariant: the firmware never sends
+# attack or raw frames. It must never call a raw-frame transmit API or ship
+# anything that injects management frames. (The operator-requested active scan
+# uses the driver's normal scan API and only sends standard Probe Requests.) This runs in CI; a match fails the build.
 #
 # Scope: firmware sources only. Comments/docs are allowed to NAME these APIs
 # (to explain what we deliberately avoid), so we scan code lines and strip
@@ -21,7 +22,7 @@ FORBIDDEN=(
   'esp_wifi_send_raw'
 )
 
-paths=(src firmware)
+paths=(src firmware examples/arduino)
 fail=0
 
 for sym in "${FORBIDDEN[@]}"; do
@@ -33,13 +34,13 @@ for sym in "${FORBIDDEN[@]}"; do
       sed 's://.*$::' "$f" | grep -nF "$sym" || true
       fail=1
     fi
-  done < <(find "${paths[@]}" -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \) -print0)
+  done < <(find "${paths[@]}" -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' -o -name '*.ino' \) -print0)
 done
 
 if [[ "$fail" -ne 0 ]]; then
   echo
-  echo "Receive-only check FAILED."
+  echo "Transmit guard FAILED."
   exit 1
 fi
 
-echo "Receive-only check passed: no raw-frame transmit APIs in firmware."
+echo "Transmit guard passed: no raw-frame transmit APIs in firmware."

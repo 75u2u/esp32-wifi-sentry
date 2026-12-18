@@ -14,8 +14,9 @@
 //     are passed through sanitize_for_log() before reaching the terminal
 //     (an SSID containing ESC could otherwise send terminal control codes).
 //
-// No command transmits anything. The console only reads tables and changes
-// which channel the receiver listens on.
+// No command sends attack frames. Only `scan active` transmits anything: the
+// same Probe Requests every phone and laptop sends while looking for Wi-Fi.
+// Everything else reads tables or picks the channel the receiver listens on.
 #ifndef SENTRY_CONSOLE_HPP
 #define SENTRY_CONSOLE_HPP
 
@@ -32,6 +33,7 @@ enum class CmdKind : std::uint8_t {
     Empty,    ///< Blank line.
     Help,     ///< help, ?
     Status,   ///< status
+    Scan,     ///< scan [active]
     Aps,      ///< aps [n]
     Alerts,   ///< alerts [n]
     Probes,   ///< probes
@@ -47,7 +49,7 @@ enum class CmdKind : std::uint8_t {
 struct Command {
     CmdKind kind = CmdKind::Empty;
     std::uint32_t number = 0;  ///< aps / alerts count, ch channel.
-    bool on = false;           ///< hop / watch.
+    bool on = false;           ///< hop / watch; scan: true = active.
 };
 
 /// Parse one line (already stripped of CR/LF). Case-insensitive.

@@ -6,6 +6,7 @@
 #include <esp_wifi.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
+#include <WiFi.h>
 
 #include "app_config.hpp"
 
@@ -105,6 +106,49 @@ bool WifiSniffer::begin(std::uint8_t channel) {
 void WifiSniffer::set_channel(std::uint8_t channel) {
     esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
     stats_.channel = channel;
+}
+
+namespace {
+Security security_from(wifi_auth_mode_t a) {
+    switch (a) {
+        case WIFI_AUTH_OPEN:
+            return Security::Open;
+        case WIFI_AUTH_WEP:
+            return Security::Wep;
+        case WIFI_AUTH_WPA_PSK:
+        case WIFI_AUTH_WPA_WPA2_PSK:  // still allows WPA (TKIP)
+            return Security::WpaTkip;
+        case WIFI_AUTH_WPA2_PSK:
+        case WIFI_AUTH_WPA2_ENTERPRISE:
+            return Security::Wpa2;
+        case WIFI_AUTH_WPA3_PSK:
+            return Security::Wpa3;
+        case WIFI_AUTH_WPA2_WPA3_PSK:
+            return Security::Wpa2Wpa3;
+        default:
+            return Security::Unknown;
+    }
+}
+}  // namespace
+
+int WifiSniffer::scan(bool active, ApTable& table) {
+    const std::uint8_t channel = stats_.channel;
+    esp_wifi_set_promiscuous(false);  // the driver cannot scan while sniffing
+    // async=false, show_hidden=true, passive=!active, time per channel (ms)
+    const int n = WiFi.scanNetworks(false, true, !active, active ? 120 : 300);
+    const std::uint32_t now = millis();
+    for (int i = 0; i < n; ++i) {
+        const std::uint8_t* b = WiFi.BSSID(i);
+        if (b == nullptr) continue;
+        table.observe_scan(MacAddr::from_bytes(b), WiFi.SSID(i).c_str(),
+                           static_cast<std::uint8_t>(WiFi.channel(i)),
+                           static_cast<std::int8_t>(WiFi.RSSI(i)),
+                           security_from(WiFi.encryptionType(i)), now);
+    }
+    WiFi.scanDelete();
+    esp_wifi_set_promiscuous(true);
+    set_channel(channel);
+    return n < 0 ? -1 : n;
 }
 
 void WifiSniffer::start_capture(PcapWriter* writer, const MacAddr& own_bssid,

@@ -43,23 +43,7 @@ void ApTable::observe(const ParsedFrame& f, std::int8_t rssi, std::uint8_t rx_ch
     const MacAddr bssid = f.bssid();
     if (bssid.is_zero() || bssid.is_broadcast() || bssid.is_multicast()) return;
 
-    ApEntry* e = nullptr;
-    for (auto& x : entries_) {
-        if (x.bssid == bssid) {
-            e = &x;
-            break;
-        }
-    }
-    if (e == nullptr) {
-        if (entries_.size() >= capacity_) {
-            e = &entries_[oldest(entries_)];
-            *e = ApEntry{};
-        } else {
-            entries_.push_back(ApEntry{});
-            e = &entries_.back();
-        }
-        e->bssid = bssid;
-    }
+    ApEntry* e = find_or_add(bssid);
 
     // A hidden network may reveal its name in a probe response; keep the name
     // once known, but do not let a later empty beacon erase it.
@@ -73,6 +57,39 @@ void ApTable::observe(const ParsedFrame& f, std::int8_t rssi, std::uint8_t rx_ch
     e->rssi = rssi;
     if (f.security != Security::Unknown) e->security = f.security;
     e->wps = e->wps || f.wps_present;
+    if (e->frames < UINT32_MAX) ++e->frames;
+    e->last_ms = now_ms;
+}
+
+ApEntry* ApTable::find_or_add(const MacAddr& bssid) {
+    for (auto& x : entries_) {
+        if (x.bssid == bssid) return &x;
+    }
+    ApEntry* e = nullptr;
+    if (entries_.size() >= capacity_) {
+        e = &entries_[oldest(entries_)];
+        *e = ApEntry{};
+    } else {
+        entries_.push_back(ApEntry{});
+        e = &entries_.back();
+    }
+    e->bssid = bssid;
+    return e;
+}
+
+void ApTable::observe_scan(const MacAddr& bssid, const char* ssid, std::uint8_t channel,
+                           std::int8_t rssi, Security security, std::uint32_t now_ms) {
+    if (bssid.is_zero() || bssid.is_broadcast() || bssid.is_multicast()) return;
+    ApEntry* e = find_or_add(bssid);
+    if (ssid != nullptr && ssid[0] != '\0') {
+        copy_ssid(e->ssid, ssid);
+        e->hidden = false;
+    } else if (e->ssid[0] == '\0') {
+        e->hidden = true;
+    }
+    if (channel != 0) e->channel = channel;
+    e->rssi = rssi;
+    if (security != Security::Unknown) e->security = security;
     if (e->frames < UINT32_MAX) ++e->frames;
     e->last_ms = now_ms;
 }

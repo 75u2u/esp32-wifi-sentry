@@ -42,6 +42,11 @@ class ApTable {
     void observe(const ParsedFrame& f, std::int8_t rssi, std::uint8_t rx_channel,
                  std::uint32_t now_ms);
 
+    /// Record one result of a Wi-Fi scan (passive or active). The firmware
+    /// converts the driver's record; `ssid` may be empty for a hidden network.
+    void observe_scan(const MacAddr& bssid, const char* ssid, std::uint8_t channel,
+                      std::int8_t rssi, Security security, std::uint32_t now_ms);
+
     std::size_t size() const { return entries_.size(); }
     std::size_t capacity() const { return capacity_; }
 
@@ -51,6 +56,8 @@ class ApTable {
     void clear() { entries_.clear(); }
 
    private:
+    ApEntry* find_or_add(const MacAddr& bssid);
+
     std::size_t capacity_;
     std::vector<ApEntry> entries_;
 };

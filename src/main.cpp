@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 WiFi Sentry contributors
 //
-// WiFi Sentry -- a receive-only 802.11 / BLE airspace monitor for ESP32.
+// WiFi Sentry -- a listening 802.11 / BLE airspace monitor for ESP32.
 //
-// This firmware LISTENS. It enables promiscuous RX, classifies management
-// frames, raises alerts on textbook attack signatures (deauth floods, rogue
-// twins, open/weak networks), optionally saves the operator's OWN traffic to a
-// pcap, and scans BLE advertisements passively. It never transmits attack
-// frames: there is no deauth injection, no beacon spam, no evil-twin AP.
+// This firmware LISTENS. The one exception is the console command
+// `scan active`, which sends ordinary Probe Requests (as any phone does). It enables
+// promiscuous RX, classifies management frames, raises alerts on textbook attack
+// signatures (deauth floods, rogue twins, open/weak networks), optionally saves the
+// operator's OWN traffic to a pcap, and scans BLE advertisements passively. It never
+// transmits attack frames: there is no deauth injection, no beacon spam, no evil-twin AP.
 //
 // Build: PlatformIO, env `esp32dev`. Provisioning: env `provision`.
 #if !defined(SENTRY_PROVISION)
@@ -121,7 +122,7 @@ MacAddr setup_wifi() {
 void setup() {
     Serial.begin(115200);
     delay(200);
-    Serial.printf("\nWiFi Sentry v%s (receive-only monitor)\n", sentry::version());
+    Serial.printf("\nWiFi Sentry v%s (listening monitor)\n", sentry::version());
 
     g_led.begin();
 
@@ -151,7 +152,8 @@ void setup() {
     }
 
     if (cfg::kWebEnabled) g_web.begin();
-    Serial.println("Monitoring. Listening only -- no frames are transmitted.");
+    Serial.println(
+        "Monitoring. Listening only; `scan active` is the only command that transmits.");
     g_console.begin();
 }
 

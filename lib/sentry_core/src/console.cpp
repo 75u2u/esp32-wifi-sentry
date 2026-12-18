@@ -97,6 +97,17 @@ Command parse_command(const std::string& line) {
 
     if (v == "help" || v == "?") return plain(CmdKind::Help, w);
     if (v == "status") return plain(CmdKind::Status, w);
+    if (v == "scan") {
+        Command c;
+        c.kind = CmdKind::Scan;
+        if (w.size() == 1 || (w.size() == 2 && w[1] == "passive")) return c;
+        if (w.size() == 2 && w[1] == "active") {
+            c.on = true;
+            return c;
+        }
+        c.kind = CmdKind::BadArg;
+        return c;
+    }
     if (v == "aps") return count_cmd(CmdKind::Aps, w, 20);
     if (v == "alerts") return count_cmd(CmdKind::Alerts, w, 10);
     if (v == "probes") return plain(CmdKind::Probes, w);
@@ -145,9 +156,11 @@ LineReader::Result LineReader::feed(char c) {
 }
 
 const char* console_help() {
-    return "Commands (receive-only; nothing is transmitted):\n"
+    return "Commands (no attack frames; only 'scan active' transmits):\n"
            "  help            this list\n"
            "  status          receiver status\n"
+           "  scan            passive scan of all channels, then list (receive only)\n"
+           "  scan active     active scan: sends Probe Requests like any phone\n"
            "  aps [n]         access points heard, strongest first (default 20)\n"
            "  alerts [n]      latest alerts (default 10)\n"
            "  probes          network names nearby devices are looking for\n"

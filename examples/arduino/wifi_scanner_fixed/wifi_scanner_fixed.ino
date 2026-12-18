@@ -13,7 +13,8 @@
 //   2. シリアルモニタを開き、115200 baud、改行を「LFのみ」にする。
 //   3. help と入力して Enter。scan で周りのAPを調べ、audit で危ない設定を探す。
 //
-// どのコマンドも受信だけ(パッシブスキャン)で動き、電波を送らない。
+// scan active 以外のコマンドは受信だけ(パッシブスキャン)で動き、電波を送らない。
+// scan active は、スマートフォンなどがWi-Fiを探すときと同じ Probe Request を送る。
 // 調べてよいのは自分の環境だけ。他人のネットワークに接続を試したりしない。
 
 #include <WiFi.h>
@@ -125,10 +126,14 @@ bool keyPressed() {
 
 // ---- スキャン ----------------------------------------------------------------
 
-// 受信だけの方法(パッシブスキャン)で周りのAPを探し、強い順に並べる。電波は送らない
-void scanAps() {
-  Serial.println("scanning (passive, about 5 s)...");
-  int n = WiFi.scanNetworks(false, true, true, 400);  // async, hidden, passive, ms/ch
+// 周りのAPを探し、強い順に並べる。
+// パッシブスキャンは受信だけ。アクティブスキャンは各チャネルで Probe Request を送り、
+// APの応答(Probe Response)を待つので速いが、自分の存在を周りに知らせることになる
+void scanAps(bool active) {
+  Serial.println(active ? "scanning (active: sends Probe Requests)..."
+                        : "scanning (passive: listen only, about 5 s)...");
+  // async, hidden, passive, ms/ch
+  int n = WiFi.scanNetworks(false, true, !active, active ? 120 : 400);
   apCount = 0;
   for (int i = 0; i < n && apCount < MAX_APS; i++) {
     Ap& a = aps[apCount];
@@ -219,8 +224,16 @@ int checkAp(int no, const Ap& a, bool verbose) {
 void cmdHelp(const String& arg);
 
 void cmdScan(const String& arg) {
-  long n = countArg(arg, 20, 1, MAX_APS);
-  scanAps();
+  // scan [active] [n]
+  String rest = arg;
+  bool active = false;
+  if (rest.startsWith("active")) {
+    active = true;
+    rest = rest.substring(6);
+    rest.trim();
+  }
+  long n = countArg(rest, 20, 1, MAX_APS);
+  scanAps(active);
   Serial.printf("%d access points found (strongest first).\n", apCount);
   printHeader();
   for (int i = 0; i < apCount && i < n; i++) printRow(i, aps[i]);
@@ -353,7 +366,7 @@ struct Command {
 };
 const Command COMMANDS[] = {
   {"help",     "",              "this list", cmdHelp},
-  {"scan",     "[n]",           "listen for access points and list the n strongest (default 20)", cmdScan},
+  {"scan",     "[active] [n]",  "find access points, list the n strongest (default 20). active sends Probe Requests", cmdScan},
   {"ap",       "<no>",          "details and weak settings of one access point", cmdAp},
   {"audit",    "",              "check all access points for weak settings", cmdAudit},
   {"channels", "",              "access points per channel, least crowded of 1/6/11", cmdChannels},
@@ -366,7 +379,7 @@ const Command COMMANDS[] = {
 const int COMMAND_COUNT = sizeof(COMMANDS) / sizeof(COMMANDS[0]);
 
 void cmdHelp(const String&) {
-  Serial.println("Commands (receive-only; nothing is transmitted):");
+  Serial.println("Commands (no attack frames; only 'scan active' transmits):");
   for (int i = 0; i < COMMAND_COUNT; i++) {
     String usage = String(COMMANDS[i].name) + " " + COMMANDS[i].args;
     Serial.printf("  %-22s %s\n", usage.c_str(), COMMANDS[i].help);

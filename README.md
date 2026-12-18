@@ -1,13 +1,15 @@
 <!-- SPDX-License-Identifier: MIT -->
 # WiFi Sentry
 
-ESP32 1台で作る、**受信専用**のWi-Fi / BLE セキュリティ監視デバイスです。
+ESP32 1台で作る、電波を聞いて調べる Wi-Fi / BLE セキュリティ監視デバイスです。
 セキュアコーディング(CERT C/C++・MISRA C/C++)を手を動かして学ぶための教材として作っています。
 
-*A receive-only Wi-Fi and BLE monitor for the ESP32, built as a teaching project for secure embedded C/C++.*
+*A listening Wi-Fi and BLE monitor for the ESP32 (no attack frames), built as a teaching project for secure embedded C/C++.*
 
-> **電波は受信するだけです。** 切断フレームの送信、偽のアクセスポイント、ビーコンの偽装など、
-> 電波を送信する機能はありません。これはCIで自動的に検査しています
+> **攻撃用の電波は送りません。** 切断フレームの送信、偽のアクセスポイント、ビーコンの偽装、
+> フレームの注入などの機能はありません。送信するのは、アクティブスキャン(`scan active`)で
+> 送る Probe Request だけです(スマートフォンなどが Wi-Fi を探すときと同じもの)。
+> 任意のフレームを送る API が入っていないことは、CIで自動的に検査しています
 > ([`scripts/check_receive_only.sh`](scripts/check_receive_only.sh))。
 > 使用するのは、自分が管理するネットワーク、または許可されたネットワークだけにしてください。
 > 法律上の注意は [`docs/LEGAL.md`](docs/LEGAL.md) を読んでください。
@@ -46,14 +48,15 @@ pio run -e esp32dev -t upload     # 監視デバイス本体を書き込む
 pio device monitor                # シリアルを開き、help と入力して Enter
 ```
 
-ESP32 はどのネットワークにも接続せず、自分のネットワークも作りません。電波を受信するだけで、
-操作はすべてUSBのシリアルで行います。Arduino IDE のシリアルモニタを使う場合は、速度を
+ESP32 はどのネットワークにも接続せず、自分のネットワークも作りません。ふだんは電波を受信する
+だけで、`scan active` を打ったときだけ Probe Request を送ります。操作はすべてUSBのシリアルで行います。Arduino IDE のシリアルモニタを使う場合は、速度を
 115200 baud、改行を「LFのみ」または「CRおよびLF」にします。
 
 | コマンド | 内容 |
 |---|---|
 | `help` | コマンドの一覧 |
 | `status` | 受信の状態(チャネル、受信数、AP数、警告数) |
+| `scan` / `scan active` | 全チャネルをスキャンして AP の一覧を更新する。`scan` は受信だけ(パッシブ)、`scan active` は Probe Request を送る |
 | `aps [n]` | 周りのAPを電波の強い順に表示(SSID、BSSID、チャネル、RSSI、暗号化方式、WPS) |
 | `alerts [n]` | 最近の警告 |
 | `probes` | 周りの端末が探しているネットワーク名(端末のMACアドレスは記録しない) |
@@ -63,7 +66,7 @@ ESP32 はどのネットワークにも接続せず、自分のネットワー�
 | `watch on` / `watch off` | 5秒ごとの `[status]` 行の表示 |
 | `clear` | 記録したAP、Probe、警告を消す |
 
-どのコマンドも電波を送信しません。コマンドの読み取りと表示の整形は `lib/sentry_core`
+`scan active` 以外のコマンドは電波を送信しません。コマンドの読み取りと表示の整形は `lib/sentry_core`
 (`console.cpp`、`ap_table.cpp`)にあり、PCのテストで確かめられます。
 
 Webダッシュボードを使う版も残しています(`pio run -e provision -t upload` で管理パスワードを

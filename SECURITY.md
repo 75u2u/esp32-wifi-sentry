@@ -3,13 +3,15 @@
 
 ## Scope
 
-WiFi Sentry is a **defensive, receive-only** monitoring tool. The security
+WiFi Sentry is a **defensive** monitoring tool that only listens, except for
+ordinary Probe Requests sent by an operator-requested active scan. The security
 concerns that matter here are:
 
 - memory safety of the frame parser (it consumes hostile input from the air),
 - correctness of the authentication on the web dashboard,
 - output encoding of attacker-controlled strings (SSIDs, BLE names),
-- the project's core invariant that **the firmware never transmits**.
+- the project's core invariant that **the firmware never transmits attack or
+  raw frames** (the only transmission is an operator-requested active scan).
 
 ## Reporting a vulnerability
 

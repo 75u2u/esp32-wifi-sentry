@@ -40,7 +40,7 @@
 | CERT C **STR31-C** / CWE-120 | 終端込みで十分な領域に収める | 上限付きコピー + 常に NUL 終端 | `ble_scanner.cpp` `safe_copy()` | (ホスト版 `sanitize` で等価検証) |
 | CERT C **INT30-C** | 符号なし演算の折り返しを正しく扱う | 時間窓は符号なし減算で wrap-safe | `detectors.cpp` のスライディング窓 | `deauth_spread_over_time_quiet` |
 | CWE-287 / 設計原則 fail-safe defaults | 認証を全入口に、未設定なら閉じる | `require_auth()` が未設定時 503 | `web_portal.cpp` | — (レビュー観点) |
-| 設計原則 attack surface 最小化 | 不要な送信経路を持たない | 送信APIを一切呼ばない(受信専用) | 全ファーム | `scripts/check_receive_only.sh`(CI) |
+| 設計原則 attack surface 最小化 | 不要な送信経路を持たない | 任意フレームの送信APIを呼ばない(送信は scan active の Probe Request だけ) | 全ファーム | `scripts/check_receive_only.sh`(CI) |
 
 ## 非準拠 → 準拠の例(ARR30-C)
 
@@ -77,7 +77,7 @@ while (off + 2 <= len) {
 - **ユニットテスト**(41 ケース):サニタイズ・境界・検知ロジックの振る舞いを固定。
 - **サニタイザ**(ASan/UBSan):越境読みや未定義動作を実行時に検出
   (`docs/EXERCISES.md` 実験2 で、境界チェックを外すと ASan が報告することを体験)。
-- **受信専用ガード**(`check_receive_only.sh`):送信APIの混入を CI が拒否。
+- **送信APIのガード**(`check_receive_only.sh`):任意フレームの送信APIの混入を CI が拒否。
 
 - **静的解析**(cppcheck):ビルド前にソースを検査し、未初期化変数やバッファ
   オーバーフローなどを機械的に指摘。無料・全OS。`./scripts/analyze.sh` で製品コードを

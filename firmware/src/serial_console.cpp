@@ -66,6 +66,18 @@ void SerialConsole::run(const Command& c) {
         case CmdKind::Status:
             print_status();
             break;
+        case CmdKind::Scan: {
+            Serial.println(c.on ? "Active scan: sending Probe Requests on each channel..."
+                                : "Passive scan: listening on each channel...");
+            const int n = sniffer_.scan(c.on, aps_);
+            if (n < 0) {
+                Serial.println("Scan failed (the dashboard SoftAP mode cannot scan).");
+                break;
+            }
+            Serial.printf("%d access points found. Listening again.\n", n);
+            run(Command{CmdKind::Aps, 20, false});
+            break;
+        }
         case CmdKind::Aps: {
             const auto v = aps_.sorted_by_rssi();
             Serial.println(format_ap_header().c_str());

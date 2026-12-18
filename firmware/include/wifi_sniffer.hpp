@@ -55,6 +55,13 @@ class WifiSniffer {
 
     const SnifferStats& stats() const { return stats_; }
 
+    /// Run one Wi-Fi scan of all channels and merge the results into `table`.
+    /// Passive (default) only listens. Active sends Probe Requests -- the same
+    /// frames any phone sends while looking for networks; nothing else. The
+    /// promiscuous receiver is paused during the scan and restored afterwards.
+    /// @returns the number of access points found, or -1 if the scan failed.
+    int scan(bool active, ApTable& table);
+
     /// Optional tables for the serial console. Filled from received frames
     /// in poll(); pass nullptr to disable.
     void set_tables(ApTable* aps, ProbeLog* probes) {

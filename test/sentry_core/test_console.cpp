@@ -162,3 +162,34 @@ TEST_CASE(format_ap_hidden_network) {
     t.observe(pf(beacon(BSS_A, o)), -50, 6, 1);
     CHECK(format_ap(t.sorted_by_rssi()[0]).find("<hidden>") != std::string::npos);
 }
+
+TEST_CASE(console_scan_modes) {
+    Command c = parse_command("scan");
+    CHECK(c.kind == CmdKind::Scan);
+    CHECK(!c.on);
+    CHECK(parse_command("scan passive").kind == CmdKind::Scan);
+    c = parse_command("SCAN Active");
+    CHECK(c.kind == CmdKind::Scan);
+    CHECK(c.on);
+    CHECK(parse_command("scan deauth").kind == CmdKind::BadArg);
+}
+
+TEST_CASE(ap_table_merges_scan_results) {
+    ApTable t;
+    BeaconOpts o;
+    o.ssid = "home";
+    t.observe(pf(beacon(BSS_A, o)), -60, 6, 10);
+    // The same AP reported by a scan updates the entry instead of adding one.
+    t.observe_scan(MacAddr::from_bytes(BSS_A), "home", 6, -50, Security::Wpa2, 20);
+    t.observe_scan(MacAddr::from_bytes(BSS_B), "", 11, -70, Security::Wpa3, 20);
+    CHECK_EQ(t.size(), static_cast<std::size_t>(2));
+    auto v = t.sorted_by_rssi();
+    CHECK_EQ(static_cast<int>(v[0].rssi), -50);
+    CHECK(v[0].security == Security::Wpa2);
+    CHECK(v[1].hidden);
+    std::string long_name(40, 'x');  // longer than an SSID can be
+    t.observe_scan(MacAddr::from_bytes(BSS_B), long_name.c_str(), 11, -70, Security::Wpa3,
+                   30);
+    CHECK_EQ(std::string(t.sorted_by_rssi()[1].ssid).size(),
+             static_cast<std::size_t>(32));
+}

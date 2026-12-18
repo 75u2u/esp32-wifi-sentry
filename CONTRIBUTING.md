@@ -6,7 +6,9 @@ embedded C/C++, so contributions are held to that standard.
 
 ## Ground rules
 
-1. **No transmit paths, ever.** WiFi Sentry is receive-only. Pull requests that
+1. **No attack or raw-frame transmit paths, ever.** WiFi Sentry listens. The
+   only transmission is the standard active scan (Probe Requests through the
+   normal scan API) when the operator types `scan active`. Pull requests that
    add frame injection, deauthentication, evil-twin APs, or any raw-frame TX
    will not be merged and will fail the `check_receive_only.sh` CI guard.
 2. **Put logic in `sentry_core` with a test.** New parsing or detection logic

@@ -79,8 +79,10 @@ Back-pressure is handled by dropping (counted), never by blocking.
   JSON-escaped for the API and HTML-escaped in the dashboard (CWE-79/116).
 - **Defensive parsing.** Every element walk is bounds-checked against the frame
   length, so malformed captures cannot read out of bounds (verified under ASan).
-- **Receive-only.** No raw-frame transmit API is referenced anywhere in the
-  firmware; CI enforces this.
+- **No attack frames.** No raw-frame transmit API is referenced anywhere in the
+  firmware; CI enforces this. The only transmission is the operator-requested
+  active scan (`scan active`), which uses the driver's normal scan and sends
+  ordinary Probe Requests.
 
 ## Testing
 
