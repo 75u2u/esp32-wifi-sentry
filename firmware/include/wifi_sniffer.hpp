@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include "sentry/alerts.hpp"
+#include "sentry/ap_table.hpp"
 #include "sentry/detectors.hpp"
 #include "sentry/mac.hpp"
 #include "sentry/pcap.hpp"
@@ -54,6 +55,13 @@ class WifiSniffer {
 
     const SnifferStats& stats() const { return stats_; }
 
+    /// Optional tables for the serial console. Filled from received frames
+    /// in poll(); pass nullptr to disable.
+    void set_tables(ApTable* aps, ProbeLog* probes) {
+        aps_ = aps;
+        probes_ = probes;
+    }
+
    private:
     AlertEngine& alerts_;
     DetectorEngine& detectors_;
@@ -61,6 +69,8 @@ class WifiSniffer {
     MacAddr own_bssid_;
     bool filter_to_own_ = true;
     SnifferStats stats_;
+    ApTable* aps_ = nullptr;
+    ProbeLog* probes_ = nullptr;
 };
 
 }  // namespace sentry

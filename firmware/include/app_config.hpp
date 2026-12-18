@@ -14,19 +14,22 @@ namespace sentry {
 namespace cfg {
 
 // --- Connectivity -----------------------------------------------------------
-// How the dashboard is reached.
-//   SoftAP : the device hosts its own management network; connect your phone
-//            to it. Fully standalone; needs no existing Wi-Fi.
-//   Station: the device joins the Wi-Fi whose credentials you provisioned and
-//            serves the dashboard on that LAN.
-// Either way the radio only ever runs its own management network / association;
-// it never impersonates another AP or injects frames.
-enum class NetMode { SoftAP, Station };
+// How the device is operated.
+//   SerialOnly: (default) the device joins no network and hosts none. It is
+//               operated from a serial terminal over USB (type `help`), so the
+//               radio only listens. This is the mode used in the workshop.
+//   SoftAP    : the device also hosts its own management network and serves
+//               the web dashboard on it (env `dashboard`).
+//   Station   : the device joins the Wi-Fi whose credentials you provisioned and
+//               serves the dashboard on that LAN.
+// In every mode the receiver never impersonates another AP or injects frames.
+enum class NetMode { SerialOnly, SoftAP, Station };
 
 #ifndef SENTRY_NET_MODE
-#define SENTRY_NET_MODE ::sentry::cfg::NetMode::SoftAP
+#define SENTRY_NET_MODE ::sentry::cfg::NetMode::SerialOnly
 #endif
 constexpr NetMode kNetMode = SENTRY_NET_MODE;
+constexpr bool kWebEnabled = kNetMode != NetMode::SerialOnly;
 
 // Default SoftAP SSID prefix; a per-chip suffix is appended at runtime so two
 // devices in the same room do not clash. Deliberately self-identifying -- it
@@ -34,7 +37,8 @@ constexpr NetMode kNetMode = SENTRY_NET_MODE;
 constexpr const char* kApSsidPrefix = "WiFiSentry-";
 
 // --- Capture ----------------------------------------------------------------
-// Channel the promiscuous receiver listens on at boot. The dashboard can hop.
+// Channel the promiscuous receiver listens on at boot. The serial console
+// (`ch`, `hop`) and the dashboard can change it.
 constexpr std::uint8_t kDefaultChannel = 6;
 
 // When true, the receiver channel-hops across this list on a timer.
@@ -71,9 +75,9 @@ constexpr int kStatusLedPin = 2;  // onboard LED on most dev boards
 
 // --- Serial console ---------------------------------------------------------
 // Alerts are always printed to Serial as they fire. In addition, a one-line
-// status summary is printed every kSerialStatusIntervalMs. This makes the
-// device fully observable over USB alone -- no Wi-Fi or dashboard required,
-// which matters for participants whose PC cannot use Wi-Fi.
+// status summary is printed every kSerialStatusIntervalMs (the console's
+// `watch off` silences it). Together with the console commands this makes the
+// device fully usable over USB alone -- no Wi-Fi or dashboard required.
 constexpr std::uint32_t kSerialStatusIntervalMs = 5000;
 
 // --- Web --------------------------------------------------------------------

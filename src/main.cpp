@@ -22,8 +22,10 @@
 #include "credential_store.hpp"
 #include "led_indicator.hpp"
 #include "sentry/alerts.hpp"
+#include "sentry/ap_table.hpp"
 #include "sentry/detectors.hpp"
 #include "sentry/version.hpp"
+#include "serial_console.hpp"
 #include "web_portal.hpp"
 #include "wifi_sniffer.hpp"
 
@@ -36,6 +38,9 @@ DetectorEngine g_detectors(g_alerts);
 WifiSniffer g_sniffer(g_alerts, g_detectors);
 BleScanner g_ble;
 WebPortal g_web(g_creds, g_alerts, g_sniffer, g_ble);
+ApTable g_aps;
+ProbeLog g_probes;
+SerialConsole g_console(g_aps, g_probes, g_alerts, g_sniffer, g_ble);
 LedIndicator g_led(cfg::kStatusLedPin);
 
 std::uint32_t g_last_hop = 0;
@@ -59,6 +64,16 @@ void log_alert(const Alert& a, bool is_new) {
 // mode). promiscuous RX is layered on top afterwards.
 MacAddr setup_wifi() {
     std::uint8_t bssid[6] = {0};
+
+    if (cfg::kNetMode == cfg::NetMode::SerialOnly) {
+        // Station mode is only needed to power up the radio for promiscuous
+        // RX. WiFi.begin() is never called, so the device joins nothing, hosts
+        // nothing and has no own BSSID (pcap capture is therefore unavailable).
+        WiFi.persistent(false);
+        WiFi.mode(WIFI_STA);
+        Serial.println("Serial-only mode: no network is joined or hosted.");
+        return mac_from(bssid);
+    }
 
     if (cfg::kNetMode == cfg::NetMode::Station) {
         String ssid = g_creds.sta_ssid();
@@ -116,7 +131,7 @@ void setup() {
     if (!g_creds.begin()) {
         Serial.println("NVS init failed.");
     }
-    if (!g_creds.has_admin_password()) {
+    if (cfg::kWebEnabled && !g_creds.has_admin_password()) {
         Serial.println("!! No admin password set. The dashboard will refuse all");
         Serial.println("!! requests until you run the `provision` sketch.");
     }
@@ -124,7 +139,8 @@ void setup() {
     g_alerts.set_observer(log_alert);
 
     MacAddr own = setup_wifi();
-    g_web.set_own_bssid(own);
+    if (cfg::kWebEnabled) g_web.set_own_bssid(own);
+    g_sniffer.set_tables(&g_aps, &g_probes);
 
     if (!g_sniffer.begin(cfg::kDefaultChannel)) {
         Serial.println("Failed to start promiscuous RX.");
@@ -134,19 +150,21 @@ void setup() {
         g_ble.begin();
     }
 
-    g_web.begin();
+    if (cfg::kWebEnabled) g_web.begin();
     Serial.println("Monitoring. Listening only -- no frames are transmitted.");
+    g_console.begin();
 }
 
 void loop() {
     std::uint32_t now = millis();
 
     g_sniffer.poll();
-    g_web.handle();
+    g_console.poll();
+    if (cfg::kWebEnabled) g_web.handle();
     g_led.update(now);
 
     // Channel hopping (paused while capturing so the pcap stays coherent).
-    if (cfg::kChannelHopping && !g_sniffer.capturing() &&
+    if (cfg::kChannelHopping && g_console.hopping() && !g_sniffer.capturing() &&
         now - g_last_hop >= cfg::kHopIntervalMs) {
         g_last_hop = now;
         constexpr std::size_t n =
@@ -163,15 +181,10 @@ void loop() {
     }
 
     // One-line status to Serial, so the device is fully observable over USB
-    // alone -- no Wi-Fi or dashboard needed.
-    if (now - g_last_status >= cfg::kSerialStatusIntervalMs) {
+    // alone -- no Wi-Fi or dashboard needed. `watch off` silences it.
+    if (g_console.watching() && now - g_last_status >= cfg::kSerialStatusIntervalMs) {
         g_last_status = now;
-        const SnifferStats& s = g_sniffer.stats();
-        Serial.printf("[status] ch=%u frames=%lu mgmt=%lu alerts=%lu ble=%u%s\n",
-                      s.channel, (unsigned long)s.frames_seen,
-                      (unsigned long)s.mgmt_parsed,
-                      (unsigned long)g_alerts.total_raised(), (unsigned)g_ble.count(),
-                      g_sniffer.capturing() ? " [capturing]" : "");
+        g_console.print_status();
     }
 }
 

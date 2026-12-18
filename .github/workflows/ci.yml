@@ -60,6 +60,8 @@ jobs:
         run: pio run -e esp32dev
       - name: Build provisioning sketch
         run: pio run -e provision
+      - name: Build firmware (dashboard variant)
+        run: pio run -e dashboard
       - name: Build LittleFS image
         run: pio run -e esp32dev -t buildfs
 

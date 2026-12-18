@@ -134,6 +134,8 @@ void WifiSniffer::poll() {
         if (f.valid && f.is_management()) {
             stats_.mgmt_parsed++;
             detectors_.observe(f, now);
+            if (aps_ != nullptr) aps_->observe(f, rf.rssi, rf.channel, now);
+            if (probes_ != nullptr) probes_->observe(f, now);
 
             if (writer_ != nullptr) {
                 bool keep = true;

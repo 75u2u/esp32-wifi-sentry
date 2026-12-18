@@ -24,7 +24,7 @@ ESP32 1台で作る、**受信専用**のWi-Fi / BLE セキュリティ監視デ
 | Probe Request の観測 | ランダム化されたMACアドレスも見分ける |
 | パケットキャプチャ | 自分のネットワークの通信だけを `.pcap` に保存し、Wireshark で開ける |
 | BLE スキャン | 周りの機器の信号を受信するだけで、接続はしない |
-| 警告の表示 | 基板のLEDの点滅、シリアル出力、Webダッシュボード(認証付き) |
+| 操作と表示 | シリアルのコマンドで操作する。警告はシリアル出力とLEDの点滅で知らせる |
 
 ## はじめかた
 
@@ -39,19 +39,36 @@ ctest --test-dir build -C Debug
 最後に `100% tests passed` と表示されれば成功です。ツールのインストール方法は
 [`docs/SETUP.md`](docs/SETUP.md) を見てください。
 
-ESP32 に書き込む手順は次の3段階です([PlatformIO](https://platformio.org/) を使います)。
+ESP32 に書き込んで、シリアルから操作します([PlatformIO](https://platformio.org/) を使います)。
 
 ```bash
-pio run -e provision -t upload    # 1. パスワードなどを設定するプログラムを書き込む
-pio device monitor                #    表示される質問に答える
-pio run -e esp32dev -t upload     # 2. 監視デバイス本体を書き込む
-pio run -e esp32dev -t uploadfs   # 3. Webダッシュボードを書き込む
-pio device monitor
+pio run -e esp32dev -t upload     # 監視デバイス本体を書き込む
+pio device monitor                # シリアルを開き、help と入力して Enter
 ```
 
-パスワードはプログラムに埋め込まず、ESP32 の NVS(不揮発性ストレージ)に保存します。
-起動すると、ESP32 が `WiFiSentry-xxxx` という名前のネットワークを作ります。PCやスマートフォンで
-そこに接続し、`http://192.168.4.1` を開いて、ユーザー名 `admin` と設定したパスワードでログインします。
+ESP32 はどのネットワークにも接続せず、自分のネットワークも作りません。電波を受信するだけで、
+操作はすべてUSBのシリアルで行います。Arduino IDE のシリアルモニタを使う場合は、速度を
+115200 baud、改行を「LFのみ」または「CRおよびLF」にします。
+
+| コマンド | 内容 |
+|---|---|
+| `help` | コマンドの一覧 |
+| `status` | 受信の状態(チャネル、受信数、AP数、警告数) |
+| `aps [n]` | 周りのAPを電波の強い順に表示(SSID、BSSID、チャネル、RSSI、暗号化方式、WPS) |
+| `alerts [n]` | 最近の警告 |
+| `probes` | 周りの端末が探しているネットワーク名(端末のMACアドレスは記録しない) |
+| `ble` | 周りのBLE機器 |
+| `ch <1-13>` | 1つのチャネルだけを受信する(切り替えを止める) |
+| `hop on` / `hop off` | チャネル 1 → 6 → 11 の自動切り替え |
+| `watch on` / `watch off` | 5秒ごとの `[status]` 行の表示 |
+| `clear` | 記録したAP、Probe、警告を消す |
+
+どのコマンドも電波を送信しません。コマンドの読み取りと表示の整形は `lib/sentry_core`
+(`console.cpp`、`ap_table.cpp`)にあり、PCのテストで確かめられます。
+
+Webダッシュボードを使う版も残しています(`pio run -e provision -t upload` で管理パスワードを
+保存し、`pio run -e dashboard -t upload -t uploadfs` で書き込む)。この版は ESP32 が
+`WiFiSentry-xxxx` というネットワークを作り、`http://192.168.4.1` で画面を開きます。
 
 ## 教材の構成
 

@@ -47,29 +47,19 @@
 
 ---
 
-## 接続の3パターン(Wi-Fiが使えないPCでも参加できる)
+## 接続のしかた(PCはインターネットにつないだまま)
 
-検知結果は **シリアル(USB)とLED** で観察できるので、講義の中心はネットワーク
-なしで進みます。ダッシュボードや `curl` を使うときだけネットワークが要ります。
-自分のPC環境に合うレーンを選んでください。
+講義では、ESP32 をUSBでPCにつなぐだけです。ESP32 はどのネットワークにも接続せず、
+自分のネットワークも作りません(既定の `esp32dev`)。PC はいつもどおりインターネットに
+つないだまま使い、ESP32 の操作と検知結果の確認はシリアルのコマンドで行います
+(コマンドの一覧は README)。
 
-| レーン | 接続 | できること | PCのWi-Fi |
-|---|---|---|---|
-| **A(全員)** | USBのみ | ビルド/テスト/ASan・書き込み・**シリアルで検知を観察**・LED・pcapはファイルで解析 | 不要 |
-| **B(推奨)** | ESP32をWi-Fiへ(Station)、PCは同じルータに有線でも可 | Aに加えてダッシュボード・`curl`/`nmap`・ブラウザ操作 | 不要(有線でよい) |
-| **C(代替)** | ESP32のSoftAPにスマホ/PCで接続 | ダッシュボード。PC内蔵Wi-Fiで繋ぐならオンライン通話は別回線で | 使う場合のみ |
+Webダッシュボードを試したい場合だけ、別の版を書き込みます。
 
-- **レーンBの作り方**:Stationモードでビルドします。
-  ```
-  pio run -e esp32dev -t upload \
-    --project-option="build_flags=-DSENTRY_NET_MODE=::sentry::cfg::NetMode::Station"
-  ```
-  もしくは `platformio.ini` の `[env:esp32dev]` に同じ `build_flags` を足す。
-  接続先SSID/パスワードは provisioning で入力します(README参照)。デバイスのIPは
-  シリアルに表示されるので、それを `curl http://<ip>/...` で使います。
-- **レーンC(SoftAP、既定)**:`WiFiSentry-xxxx` にスマホで接続し `http://192.168.4.1`。
-  単一アダプタのノートPCで繋ぐと通話が切れるので、ダッシュボードはスマホ推奨。
-- **どのレーンでも**、セキュアコーディングの学習目標は達成できます。迷ったらAで開始。
+- **SoftAP 版**:`pio run -e dashboard -t upload -t uploadfs`。ESP32 が `WiFiSentry-xxxx` を作るので、
+  スマートフォンなどで接続して `http://192.168.4.1` を開く。先に `provision` で管理パスワードを保存する。
+- **Station 版**:自分のWi-Fiに接続させる場合は、`build_flags` に
+  `-DSENTRY_NET_MODE=::sentry::cfg::NetMode::Station` を足してビルドし、`provision` で接続先を入れる。
 
 ## 動作確認(全OS共通・実機不要)
 

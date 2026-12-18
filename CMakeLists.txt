@@ -27,6 +27,8 @@ add_library(sentry_core
   lib/sentry_core/src/alerts.cpp
   lib/sentry_core/src/detectors.cpp
   lib/sentry_core/src/wep.cpp
+  lib/sentry_core/src/ap_table.cpp
+  lib/sentry_core/src/console.cpp
 )
 target_include_directories(sentry_core PUBLIC lib/sentry_core/include)
 
@@ -56,6 +58,7 @@ add_executable(sentry_tests
   test/sentry_core/test_alerts.cpp
   test/sentry_core/test_detectors.cpp
   test/sentry_core/test_wep.cpp
+  test/sentry_core/test_console.cpp
 )
 target_link_libraries(sentry_tests PRIVATE sentry_core)
 target_include_directories(sentry_tests PRIVATE test)
