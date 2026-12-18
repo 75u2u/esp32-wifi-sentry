@@ -152,8 +152,7 @@ void setup() {
     }
 
     if (cfg::kWebEnabled) g_web.begin();
-    Serial.println(
-        "Monitoring. Listening only; `scan active` is the only command that transmits.");
+    Serial.println("Monitoring.");
     g_console.begin();
 }
 

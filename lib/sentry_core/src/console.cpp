@@ -156,7 +156,7 @@ LineReader::Result LineReader::feed(char c) {
 }
 
 const char* console_help() {
-    return "Commands (no attack frames; only 'scan active' transmits):\n"
+    return "Commands:\n"
            "  help            this list\n"
            "  status          receiver status\n"
            "  scan            passive scan of all channels, then list (receive only)\n"

@@ -376,7 +376,7 @@ const Command COMMANDS[] = {
 const int COMMAND_COUNT = sizeof(COMMANDS) / sizeof(COMMANDS[0]);
 
 void cmdHelp(const String&) {
-  Serial.println("Commands (no attack frames; only 'scan active' transmits):");
+  Serial.println("Commands:");
   for (int i = 0; i < COMMAND_COUNT; i++) {
     String usage = String(COMMANDS[i].name) + " " + COMMANDS[i].args;
     Serial.printf("  %-22s %s\n", usage.c_str(), COMMANDS[i].help);
