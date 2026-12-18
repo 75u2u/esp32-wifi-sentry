@@ -3,11 +3,11 @@
 // ============================================================================
 //  警告: これは「わざと弱点を残した」学習用スケッチです(STEP 2–3)。
 //  - 自分のESP32で動かす。周りのWi-Fiを受信して一覧にするだけで、
-//    どのネットワークにも接続せず、電波を使った攻撃もしない。
+//    どのネットワークにも接続せず、電波も送らない。
 //  - このまま使い続けたり、製品や公開物の土台にしたりしない。
 // ============================================================================
 //
-// 周りのWi-Fiを調べる、シリアル操作の小さな監査ツール。
+// 周りのWi-Fiを調べる、シリアル操作の小さなスキャナー。
 // 修正版 wifi_scanner_fixed.ino と機能は同じで、違うのは問題A〜Cの部分だけ。
 //
 // 使い方:
@@ -16,28 +16,25 @@
 //   3. help と入力して Enter。
 //
 // 残してある弱点(STEP 4 で直す):
-//   問題A  管理パスワードをソースに直接書いている                 (CERT MSC41-C)
+//   問題A  SSID を、長さを確かめずに固定長の配列へコピーしている   (CERT STR31-C)
 //   問題B  受信した SSID を、そのままシリアルに出力している        (CERT STR02-C)
-//   問題C  設定を表示する config コマンドに認証がない             (fail-open)
+//   問題C  ap コマンドの番号を確かめずに、配列を読んでいる          (CERT ARR30-C)
 
 #include <WiFi.h>
+#include <string.h>
 
-// 管理パスワード                                          ← 問題A
-const char* ADMIN_PASS = "hunter2hunter2";
-
-const size_t MAX_LINE = 48;   // 1行の最大の長さ
-const int MAX_APS = 30;       // 覚えておくAPの数
+const size_t MAX_LINE = 48;  // 1行の最大の長さ
+const int MAX_APS = 30;      // 覚えておくAPの数
 
 struct Ap {
-  String ssid;
-  String bssid;
+  char ssid[17];  // SSID(16文字あれば足りると考えた)           ← 問題A
   int32_t rssi;
   int32_t channel;
   wifi_auth_mode_t auth;
+  char bssid[18];
 };
 Ap aps[MAX_APS];
 int apCount = 0;
-bool loggedIn = false;
 
 // ---- 共通の部品(修正版と同じ) -------------------------------------
 
@@ -52,23 +49,6 @@ const char* authName(wifi_auth_mode_t a) {
     case WIFI_AUTH_WPA2_WPA3_PSK: return "WPA2/WPA3";
     default:                      return "OTHER";
   }
-}
-
-// 受信だけの方法(パッシブスキャン)で周りのAPを探す。電波は送らない
-void scanAps() {
-  Serial.println("scanning (passive, about 5 s)...");
-  int n = WiFi.scanNetworks(false, true, true, 400);  // async, hidden, passive, ms/ch
-  apCount = 0;
-  for (int i = 0; i < n && apCount < MAX_APS; i++) {
-    aps[apCount].ssid = WiFi.SSID(i);
-    aps[apCount].bssid = WiFi.BSSIDstr(i);
-    aps[apCount].rssi = WiFi.RSSI(i);
-    aps[apCount].channel = WiFi.channel(i);
-    aps[apCount].auth = WiFi.encryptionType(i);
-    apCount++;
-  }
-  WiFi.scanDelete();
-  Serial.printf("%d access points found.\n", apCount);
 }
 
 // シリアルから1行読む。長すぎる行は丸ごと捨てる
@@ -95,27 +75,47 @@ bool readLine(String& line) {
   return false;
 }
 
+// ---- スキャン ----------------------------------------------------------------
+
+// 受信だけの方法(パッシブスキャン)で周りのAPを探す。電波は送らない
+void scanAps() {
+  Serial.println("scanning (passive, about 5 s)...");
+  int n = WiFi.scanNetworks(false, true, true, 400);  // async, hidden, passive, ms/ch
+  apCount = 0;
+  for (int i = 0; i < n && apCount < MAX_APS; i++) {
+    Ap& a = aps[apCount];
+    strcpy(a.bssid, WiFi.BSSIDstr(i).c_str());
+    a.rssi = WiFi.RSSI(i);
+    a.channel = WiFi.channel(i);
+    a.auth = WiFi.encryptionType(i);
+    strcpy(a.ssid, WiFi.SSID(i).c_str());              // ← 問題A
+    apCount++;
+  }
+  WiFi.scanDelete();
+  Serial.printf("%d access points found.\n", apCount);
+}
+
 // ---- 表示 ----------------------------------------------------------------
 
+void printSsid(const char* ssid) {
+  Serial.println(ssid);                                // ← 問題B
+}
+
 void printAps(int limit) {
-  Serial.println("BSSID              CH  RSSI  SECURITY   SSID");
+  Serial.println("NO  BSSID              CH  RSSI  SECURITY   SSID");
   for (int i = 0; i < apCount && i < limit; i++) {
-    Serial.printf("%-17s  %2ld  %4ld  %-9s  ", aps[i].bssid.c_str(),
+    Serial.printf("%2d  %-17s  %2ld  %4ld  %-9s  ", i, aps[i].bssid,
                   (long)aps[i].channel, (long)aps[i].rssi, authName(aps[i].auth));
-    Serial.println(aps[i].ssid);                         // ← 問題B
+    printSsid(aps[i].ssid);
   }
 }
 
-// ---- 設定と認証 ------------------------------------------------------------
-
-bool checkPassword(const String& p) {
-  return p == ADMIN_PASS;                                // ← 問題A
-}
-
-void showConfig() {
-  // ログインしているかを確かめずに表示している              ← 問題C
-  Serial.printf("admin_pass=%s\n", ADMIN_PASS);
-  Serial.printf("max_aps=%d\n", MAX_APS);
+// 1台のAPの詳しい情報を表示する
+void printAp(long no) {
+  Ap& a = aps[no];                                     // ← 問題C
+  Serial.printf("bssid=%s\nchannel=%ld\nrssi=%ld dBm\nsecurity=%s\nssid=", a.bssid,
+                (long)a.channel, (long)a.rssi, authName(a.auth));
+  printSsid(a.ssid);
 }
 
 // ---- コマンド ---------------------------------------------------------------
@@ -125,10 +125,8 @@ void printHelp() {
   Serial.println("  help            this list");
   Serial.println("  scan            listen for access points (passive)");
   Serial.println("  aps [n]         list the last scan (default 20)");
-  Serial.println("  status          number of APs, login state");
-  Serial.println("  login <pass>    log in as admin");
-  Serial.println("  logout          log out");
-  Serial.println("  config          show settings (admin only)");
+  Serial.println("  ap <no>         details of one access point (NO column)");
+  Serial.println("  status          number of access points");
   Serial.println("  clear           forget the scan result");
 }
 
@@ -139,11 +137,10 @@ void runCommand(const String& line) {
   cmd.toLowerCase();
   arg.trim();
 
-  // 入力を表示する。login のパスワードは伏せる
   Serial.print("> ");
-  Serial.println(cmd == "login" ? "login ********" : line);
+  Serial.println(line);
 
-  if (cmd == "" ) {
+  if (cmd == "") {
     return;
   } else if (cmd == "help") {
     printHelp();
@@ -157,16 +154,10 @@ void runCommand(const String& line) {
       return;
     }
     printAps((int)n);
+  } else if (cmd == "ap") {
+    printAp(arg.toInt());
   } else if (cmd == "status") {
-    Serial.printf("aps=%d logged_in=%s\n", apCount, loggedIn ? "yes" : "no");
-  } else if (cmd == "login") {
-    loggedIn = checkPassword(arg);
-    Serial.println(loggedIn ? "logged in." : "wrong password.");
-  } else if (cmd == "logout") {
-    loggedIn = false;
-    Serial.println("logged out.");
-  } else if (cmd == "config") {
-    showConfig();
+    Serial.printf("aps=%d\n", apCount);
   } else if (cmd == "clear") {
     apCount = 0;
     Serial.println("cleared.");
@@ -178,7 +169,7 @@ void runCommand(const String& line) {
 void setup() {
   Serial.begin(115200);
   delay(500);
-  WiFi.mode(WIFI_STA);   // 受信のために無線を使う。接続はしない
+  WiFi.mode(WIFI_STA);  // 受信のために無線を使う。接続はしない
   Serial.println();
   Serial.println("WiFi scanner (wifi_scanner_vulnerable). Type help.");
 }
